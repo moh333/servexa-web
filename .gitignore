@@ -37,3 +37,5 @@ dist/
 # Local files
 *.local
 .DS_Store
+
+*.tsbuildinfo
