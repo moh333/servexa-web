@@ -33,6 +33,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
   useRole,
+  SerialNumber,
 } from '@servexa/shared';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
@@ -213,7 +214,7 @@ export function DevicesList() {
           <Link to={`/devices/${row.id}`} className="portal-entity-cell__link">
             {row.name}
           </Link>
-          <span className="portal-entity-cell__code">{row.serial_number}</span>
+          <SerialNumber value={row.serial_number} className="portal-entity-cell__code" />
         </div>
       ),
     },

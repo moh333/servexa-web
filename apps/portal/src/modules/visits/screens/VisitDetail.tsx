@@ -32,6 +32,7 @@ import {
   useRole,
   type ParsedApiError,
   apiError as parseApiError,
+  SerialNumber,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { deleteVisitAttachment } from '../api/visits.api';
@@ -310,9 +311,7 @@ export function VisitDetail() {
                     >
                       {visit.device.name}
                     </Link>
-                    <span className="portal-entity-cell__code">
-                      {visit.device.serial_number}
-                    </span>
+                    <SerialNumber value={visit.device.serial_number} className="portal-entity-cell__code" />
                   </span>
                 ) : (
                   t.portal.common.notSpecified

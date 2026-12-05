@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -7,6 +7,7 @@ import {
 import {
   Button,
   Card,
+  VirtualList,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
@@ -20,6 +21,7 @@ import '../devices.css';
 import { AppHeader } from '../../../app/AppHeader';
 
 const SKELETON_KEYS = ['dsk-1', 'dsk-2', 'dsk-3', 'dsk-4'] as const;
+const deviceKey = (device: Device) => device.id;
 
 export function DevicesList() {
   const { t } = useLocale();
@@ -55,9 +57,12 @@ export function DevicesList() {
     setStatus('');
   };
 
-  const handleSelectDevice = (device: Device) => {
-    navigate(`/devices/${device.id}`);
-  };
+  // Stable, so the memoised cards do not re-render when the list grows
+  const handleSelectDevice = useCallback((device: Device) => navigate(`/devices/${device.id}`), [navigate]);
+  const renderDevice = useCallback(
+    (device: Device) => <DeviceCard device={device} onSelect={handleSelectDevice} />,
+    [handleSelectDevice],
+  );
 
   return (
     <div className="devices-screen">
@@ -113,26 +118,21 @@ export function DevicesList() {
             description={t.devices.emptyDescription}
           />
         ) : (
-          <div className="devices-list">
-            {devices.map((device) => (
-              <DeviceCard
-                key={device.id}
-                device={device}
-                onSelect={handleSelectDevice}
-              />
-            ))}
-
-            {hasMore ? (
-              <Button
-                variant="secondary"
-                fullWidth
-                loading={loadingMore}
-                onClick={loadMore}
-              >
-                {loadingMore ? t.devices.loadingMore : t.devices.loadMore}
-              </Button>
-            ) : null}
-          </div>
+          <>
+            {/* Cards vary in height (their details wrap), so rows are not windowed by
+                position; off-screen ones skip layout and paint (content-visibility) */}
+            <VirtualList
+              items={devices}
+              getKey={deviceKey}
+              renderItem={renderDevice}
+              estimatedItemHeight={120}
+              threshold={Number.POSITIVE_INFINITY}
+              className="devices-list"
+              itemClassName="devices-list__item"
+              onEndReached={hasMore ? loadMore : undefined}
+            />
+            {loadingMore ? <p className="devices-list__more">{t.devices.loadingMore}</p> : null}
+          </>
         )}
       </main>
 

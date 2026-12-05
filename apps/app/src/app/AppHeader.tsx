@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button, Logo, useLocale } from '@servexa/shared';
-import { HeaderBell } from '../modules/notifications';
+import { HeaderBell } from '../modules/notifications/components/HeaderBell';
 import { isTopLevel, parentPath } from './headerNav';
 import './appHeader.css';
 

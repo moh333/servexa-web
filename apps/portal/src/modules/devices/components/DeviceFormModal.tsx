@@ -112,7 +112,8 @@ export function DeviceFormModal({
     e.preventDefault();
     await onSubmit({
       customer_id: Number(customerId),
-      serial_number: serial.trim(),
+      // Optional: a device may be recorded without one
+      serial_number: serial.trim() ? serial.trim() : null,
       name: name.trim(),
       model: model.trim() ? model.trim() : null,
       manufacturer: manufacturer.trim() ? manufacturer.trim() : null,
@@ -203,7 +204,6 @@ export function DeviceFormModal({
                 error={fieldError('serial_number')}
                 dir="ltr"
                 disabled={saving}
-                required
               />
 
               <Input

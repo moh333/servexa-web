@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, History } from 'lucide-react';
 import {
   Button,
-  Spinner,
   apiError,
   formatDate,
   formatTime,
   toLocalDateKey,
   useLocale,
+  SerialNumber,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { listVisits } from '../api/visits.api';
@@ -16,6 +16,7 @@ import { VisitStateChip } from '../components/VisitStateChip';
 import type { Visit } from '../types';
 import '../visits.css';
 import { AppHeader } from '../../../app/AppHeader';
+import { SkeletonBody } from '../../../app/RouteSkeleton';
 
 const daysAgo = (days: number) => {
   const date = new Date();
@@ -107,9 +108,7 @@ export function MyVisits() {
         ) : null}
 
         {visits.length === 0 && loading ? (
-          <div className="field-center">
-            <Spinner size="lg" label={t.dashboard.loading} />
-          </div>
+          <SkeletonBody kind="list" />
         ) : visits.length === 0 && !error ? (
           <div className="field-empty">
             <History size={28} strokeWidth={1.75} aria-hidden="true" />
@@ -135,7 +134,7 @@ export function MyVisits() {
                     <span className="field-row__customer">{visit.customer?.name}</span>
                     <span className="field-row__device">
                       <bdi>{visit.device?.name}</bdi>
-                      {visit.device?.serial_number ? <>{' · '}<bdi dir="ltr">{visit.device.serial_number}</bdi></> : null}
+                      {visit.device ? <>{' · '}<SerialNumber value={visit.device.serial_number} /></> : null}
                     </span>
                     <span className="field-row__meta">
                       <span>{visit.type_label}</span>

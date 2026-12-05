@@ -4,9 +4,9 @@ import {
   BottomSheet,
   Button,
   DateTimePicker,
-  Spinner,
   apiError,
   formatDateTime,
+  formatMonth,
   formatNumber,
   formatTime,
   interpolate,
@@ -15,13 +15,15 @@ import {
   useForegroundPush,
   useLocale,
   type ParsedApiError,
+  SerialNumber,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { AppHeader } from '../../../app/AppHeader';
+import { SkeletonBody } from '../../../app/RouteSkeleton';
 import { scheduleVisits } from '../api/visits.api';
 import { useUnscheduledVisits } from '../hooks/useVisitData';
 import { telHref } from '../lib/day';
-import { DEFAULT_INTERVAL_MINUTES, INTERVAL_OPTIONS, monthLabel, plannedTimes } from '../lib/scheduling';
+import { DEFAULT_INTERVAL_MINUTES, INTERVAL_OPTIONS, plannedTimes } from '../lib/scheduling';
 import type { UnscheduledGroup } from '../types';
 import '../visits.css';
 
@@ -79,9 +81,7 @@ export function UnscheduledVisits() {
         ) : null}
 
         {!data && loading ? (
-          <div className="field-center">
-            <Spinner size="lg" label={t.dashboard.loading} />
-          </div>
+          <SkeletonBody kind="list" />
         ) : !data && error ? (
           <div className="field-empty" role="alert">
             <AlertTriangle size={28} strokeWidth={1.75} aria-hidden="true" />
@@ -140,7 +140,7 @@ function CustomerGroup({ group, onSchedule }: { group: UnscheduledGroup; onSched
   const { locale, t } = useLocale();
   const ta = t.field.awaiting;
   const tel = telHref(group.customer.phone);
-  const due = monthLabel(group.visits[0]?.due_month ?? null, locale);
+  const due = formatMonth(group.visits[0]?.due_month, locale);
 
   return (
     <section className="field-card field-awaiting__group" aria-label={group.customer.name ?? ta.unknownCustomer}>
@@ -169,7 +169,7 @@ function CustomerGroup({ group, onSchedule }: { group: UnscheduledGroup; onSched
             <span className="field-awaiting__device-name">{visit.device.name ?? '—'}</span>
             <span className="field-awaiting__device-facts">
               <span>
-                {ta.serial}: <bdi dir="ltr">{visit.device.serial_number ?? '—'}</bdi>
+                {ta.serial}: <SerialNumber value={visit.device.serial_number} />
               </span>
               <span>
                 {ta.contract}: {visit.contract ? <bdi dir="ltr">{visit.contract.reference}</bdi> : ta.noContract}
@@ -295,9 +295,7 @@ function ScheduleSheet({
                 <input type="checkbox" checked={included.has(visit.id)} onChange={() => toggle(visit.id)} disabled={saving} />
                 <span className="field-check__text">
                   <span>{visit.device.name ?? `#${index + 1}`}</span>
-                  <bdi dir="ltr" className="field-check__sub">
-                    {visit.device.serial_number}
-                  </bdi>
+                  <SerialNumber value={visit.device.serial_number} className="field-check__sub" />
                 </span>
                 {position >= 0 && times[position] ? (
                   <span className="field-check__time">{formatTime(times[position].toISOString(), locale)}</span>

@@ -19,6 +19,7 @@ import {
   interpolate,
   toLocalDateKey,
   useLocale,
+  SerialNumber,
 } from '@servexa/shared';
 import { VisitStateChip } from '../components/VisitStateChip';
 import { VisitsNav } from '../components/VisitsNav';
@@ -206,11 +207,7 @@ export function VisitBoard() {
                         </span>
                         <span className="portal-visit-card__device">
                           {visit.device_name ?? t.portal.common.notSpecified}
-                          {visit.device_serial_number ? (
-                            <span className="portal-visit-card__serial">
-                              {visit.device_serial_number}
-                            </span>
-                          ) : null}
+                          <SerialNumber value={visit.device_serial_number} className="portal-visit-card__serial" />
                         </span>
                         <VisitStateChip visit={visit} />
                       </Link>

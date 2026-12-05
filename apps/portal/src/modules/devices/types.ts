@@ -51,7 +51,7 @@ export interface Device {
   active_contract: DeviceActiveContract | null;
   /** List only: the latest non-cancelled contract, current or expired. */
   latest_contract?: { id: number; reference: string } | null;
-  serial_number: string;
+  serial_number: string | null;
   name: string;
   model: string | null;
   manufacturer: string | null;
@@ -67,7 +67,7 @@ export interface Device {
 
 export interface DevicePayload {
   customer_id: number;
-  serial_number: string;
+  serial_number: string | null;
   name: string;
   model: string | null;
   manufacturer: string | null;

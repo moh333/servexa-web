@@ -1,6 +1,6 @@
 import { AlertTriangle, Bell, BellOff, CalendarClock, ClipboardCheck, FileSpreadsheet, FileWarning, ShieldAlert, Trash2 } from 'lucide-react';
 import { useLocale } from '../context/LocaleContext';
-import { formatDateTime } from '../lib/format';
+import { formatDateTime, formatNumber } from '../lib/format';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import type { AppNotification, NotificationType } from './api';
@@ -124,7 +124,7 @@ export function NotificationBell({ count, onClick, expanded, muted = false }: No
     ? (count > 0 ? t.notifications.bellOffUnread.replace('{n}', String(count)) : t.notifications.bellOff)
     : (count > 0 ? t.notifications.bellUnread.replace('{n}', String(count)) : t.notifications.bell);
   const Icon = muted ? BellOff : Bell;
-  const badge = count > 99 ? '99+' : new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en').format(count);
+  const badge = count > 99 ? '99+' : formatNumber(count, locale);
 
   return (
     <button

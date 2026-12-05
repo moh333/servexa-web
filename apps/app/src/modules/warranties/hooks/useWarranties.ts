@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocale } from '@servexa/shared';
-import { apiError } from '@servexa/shared';
+import { useEffect, useState } from 'react';
+import { usePagedList, useLocale } from '@servexa/shared';
+import { useOwner } from '../../../offline/useOutbox';
 import { listWarrantyDevices } from '../api/warranties.api';
-import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
+import type { WarrantyContractFilter, WarrantyDevice, WarrantyPaginationMeta, WarrantySegment } from '../types';
 import { rememberAlertDays, rememberedAlertDays } from '../lib/alertWindow';
 
 export interface UseWarrantiesResult {
@@ -17,100 +17,32 @@ export interface UseWarrantiesResult {
   refresh: () => void;
 }
 
-export function useWarranties(
-  segment: WarrantySegment,
-  filter: WarrantyContractFilter | null = null,
-): UseWarrantiesResult {
+export function useWarranties(segment: WarrantySegment, filter: WarrantyContractFilter | null = null): UseWarrantiesResult {
   const { locale, t } = useLocale();
-  const [devices, setDevices] = useState<WarrantyDevice[]>([]);
-  const [alertDays, setAlertDays] = useState<number>(() => rememberedAlertDays());
-  const [page, setPage] = useState<number>(1);
-  const [lastPage, setLastPage] = useState<number>(1);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshTick, setRefreshTick] = useState<number>(0);
-
-  useEffect(() => {
-    let active = true;
-
-    listWarrantyDevices({ warranty: segment, page: 1, filter })
-      .then((res) => {
-        if (active) {
-          setDevices(res.data);
-          const days = rememberAlertDays(res.meta.contract_alert_days);
-          if (days !== null) {
-            setAlertDays(days);
-          }
-          setPage(res.meta.current_page);
-          setLastPage(res.meta.last_page);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(apiError(err, t.errors.warrantiesLoadFailed).message);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [segment, filter, locale, refreshTick, t.errors.warrantiesLoadFailed]);
-
-  const loadMore = useCallback(() => {
-    if (loading || loadingMore || page >= lastPage) {
-      return;
-    }
-
-    const nextPage = page + 1;
-    setLoadingMore(true);
-
-    listWarrantyDevices({ warranty: segment, page: nextPage, filter })
-      .then((res) => {
-        setDevices((prev) => {
-          const existingIds = new Set(prev.map((d) => d.id));
-          const appended = res.data.filter((d) => !existingIds.has(d.id));
-          return [...prev, ...appended];
-        });
-        setPage(res.meta.current_page);
-        setLastPage(res.meta.last_page);
-      })
-      .catch((err: unknown) => {
-        setError(apiError(err, t.errors.warrantiesLoadFailed).message);
-      })
-      .finally(() => {
-        setLoadingMore(false);
-      });
-  }, [
-    loading,
-    loadingMore,
-    page,
-    lastPage,
-    segment,
-    filter,
+  const owner = useOwner();
+  const key = owner ? `warranties|${owner}|${locale}|${segment}|${JSON.stringify(filter)}` : null;
+  const list = usePagedList<WarrantyDevice, WarrantyPaginationMeta>(
+    key,
+    (page) => listWarrantyDevices({ warranty: segment, page, filter }),
     t.errors.warrantiesLoadFailed,
-  ]);
+  );
 
-  const refresh = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    setRefreshTick((prev) => prev + 1);
-  }, []);
+  // The last answer's window, else the one remembered from an earlier visit
+  const [remembered] = useState<number>(() => rememberedAlertDays());
+  const answeredDays = list.meta?.contract_alert_days;
+  const alertDays = typeof answeredDays === 'number' && Number.isInteger(answeredDays) && answeredDays > 0 ? answeredDays : remembered;
+  useEffect(() => {
+    rememberAlertDays(answeredDays);
+  }, [answeredDays]);
 
   return {
-    devices,
+    devices: list.items,
     alertDays,
-    loading,
-    loadingMore,
-    error,
-    hasMore: page < lastPage,
-    loadMore,
-    refresh,
+    loading: list.loading,
+    loadingMore: list.loadingMore,
+    error: list.items.length > 0 ? null : list.error,
+    hasMore: list.hasMore,
+    loadMore: list.loadMore,
+    refresh: list.refresh,
   };
 }

@@ -238,6 +238,9 @@ export function ImportWizard() {
             {interpolate(tp.file, { name: analysis.filename, month: formatMonth(analysis.period_month, locale) })}
           </p>
           {excluded > 0 ? <p className="portal-import-hint">{selectPlural(tp.excluded, excluded, locale)}</p> : null}
+          {summary.devices_without_serial ? (
+            <p className="portal-import-confirm__warning">{selectPlural(tp.withoutSerial, summary.devices_without_serial, locale)}</p>
+          ) : null}
           <p className="portal-import-hint">{interpolate(tp.expires, { time: formatTime(analysis.expires_at, locale) })}</p>
         </div>
         <SummaryBar summary={summary} />

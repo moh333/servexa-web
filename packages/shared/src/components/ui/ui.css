@@ -1713,3 +1713,33 @@
 .ui-lightbox__nav--next {
   inset-inline-end: var(--space-3);
 }
+
+/* A device recorded without a serial: said in muted text, not left blank */
+.ui-serial--missing {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.ui-virtual-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ui-virtual-list__end {
+  block-size: 1px;
+}
+
+/* Placeholders sized like what they stand for, so nothing moves when data arrives */
+.ui-skeleton {
+  display: block;
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-subtle);
+  animation: servexa-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton {
+    animation: none;
+  }
+}

@@ -21,6 +21,7 @@ import {
   subscribeAuthEvents,
 } from '../lib/storage';
 import { tenantFromHost } from '../lib/tenantHost';
+import { memoryClear } from '../lib/memoryCache';
 
 const MIN_SPLASH_DURATION_MS = 600;
 
@@ -144,6 +145,10 @@ export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
   // A user confirmed by the server: shown, and remembered if opted in
   const acceptUser = useCallback(
     (next: AuthUser | null) => {
+      if (!next) {
+        // Signed out: nothing fetched for this user may show for the next
+        memoryClear();
+      }
       setUserState(next);
       setUsingRememberedUser(false);
       writeRememberedUser(rememberUserKey, next);

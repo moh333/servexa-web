@@ -15,7 +15,6 @@ import {
   BottomSheet,
   Button,
   DateTimePicker,
-  Spinner,
   apiError,
   formatDateTime,
   formatNumber,
@@ -27,7 +26,7 @@ import {
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
-import { PushPrompt } from '../../notifications';
+import { PushPrompt } from '../../notifications/components/PushPrompt';
 import { queueArrival, queueCompletion, retryOutboxItem, type OutboxItem } from '../../../offline/outbox';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { PhotoSection } from '../components/PhotoSection';
@@ -40,6 +39,7 @@ import { isOverdue, withQueued } from '../lib/day';
 import type { Visit, VisitReport } from '../types';
 import '../visits.css';
 import { AppHeader } from '../../../app/AppHeader';
+import { SkeletonBody } from '../../../app/RouteSkeleton';
 
 /**
  * The screen an engineer works from. Before arrival: everything needed to
@@ -87,9 +87,7 @@ export function VisitScreen() {
         ) : null}
 
         {!visit && loading ? (
-          <div className="field-center">
-            <Spinner size="lg" label={t.dashboard.loading} />
-          </div>
+          <SkeletonBody kind="detail" />
         ) : !visit || !day ? (
           <div className="field-empty" role="alert">
             <AlertTriangle size={28} strokeWidth={1.75} aria-hidden="true" />

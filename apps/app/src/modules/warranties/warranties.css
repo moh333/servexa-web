@@ -180,6 +180,9 @@
 
 /* WarrantyRow — prominent days-remaining figure carries visual weight */
 .warranty-row {
+  /* Off-screen rows skip layout and paint; the estimate keeps the scrollbar steady */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -248,17 +251,6 @@
 .warranty-row__date {
   direction: ltr;
   unicode-bidi: isolate;
-}
-
-.warranty-row__contract-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .warranty-row__contract-ref {

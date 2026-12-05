@@ -1,7 +1,7 @@
 import {
+  formatMonth as sharedFormatMonth,
   formatNumber,
   interpolate,
-  localeTag,
   selectPlural,
   type Dictionary,
   type Locale,
@@ -22,13 +22,7 @@ export const ACCEPTED_EXTENSIONS = ['xlsx', 'xls', 'csv'] as const;
 
 /** "2026-11" -> the month name and year in the UI language. */
 export function formatMonth(periodMonth: string, locale: Locale): string {
-  const [year, month] = periodMonth.split('-').map(Number);
-  if (!year || !month) {
-    return periodMonth;
-  }
-  return new Intl.DateTimeFormat(localeTag(locale), { month: 'long', year: 'numeric' }).format(
-    new Date(year, month - 1, 1),
-  );
+  return sharedFormatMonth(periodMonth, locale) || periodMonth;
 }
 
 export function formatFileSize(bytes: number, locale: Locale): string {

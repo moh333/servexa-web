@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CalendarPlus,
@@ -8,15 +8,16 @@ import {
 import {
   Button,
   Card,
-  Spinner,
   StatusBadge,
   WarrantyBadge,
+  SerialNumber,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { formatCoverage, useLocale, useRole } from '@servexa/shared';
 import { useDevice } from '../hooks/useDevice';
 import '../devices.css';
 import { AppHeader } from '../../../app/AppHeader';
+import { SkeletonBody } from '../../../app/RouteSkeleton';
 
 export function DeviceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -34,9 +35,7 @@ export function DeviceDetail() {
 
       <main className="devices-body">
         {loading ? (
-          <Card className="devices-empty">
-            <Spinner size="lg" label={t.dashboard.loading} />
-          </Card>
+          <SkeletonBody kind="detail" />
         ) : error || !device ? (
           <Card className="devices-empty" role="alert">
             <span className="devices-empty__icon devices-empty__icon--danger" aria-hidden="true">
@@ -75,8 +74,8 @@ export function DeviceDetail() {
                 <span className="device-detail-row__label">
                   {t.devices.fields.serialNumber}
                 </span>
-                <span className="device-detail-row__value device-detail-row__value--ltr">
-                  {device.serial_number}
+                <span className="device-detail-row__value">
+                  <SerialNumber value={device.serial_number} />
                 </span>
               </div>
 
@@ -101,15 +100,12 @@ export function DeviceDetail() {
                 </span>
                 <span className="device-detail-row__value">
                   {device.active_contract ? (
-                    <Link
-                      to={`/contracts/${device.active_contract.id}`}
-                      className="device-detail-link"
-                    >
+                    <span className="device-detail-contract">
                       <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>
-                        {device.active_contract.reference} ({formatCoverage(device.active_contract)})
+                        <bdi dir="ltr">{device.active_contract.reference}</bdi> ({formatCoverage(device.active_contract)})
                       </span>
-                    </Link>
+                    </span>
                   ) : (
                     t.devices.fields.noActiveContract
                   )}

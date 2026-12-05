@@ -56,7 +56,7 @@ export interface ContractPayload {
 export interface ContractCoveredDevice {
   id: number;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   category: string;
   category_label: string;
   status: string;
@@ -67,7 +67,7 @@ export interface AvailableCustomerDevice {
   id: number;
   customer_id: number;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   model: string | null;
   category: string;
   category_label: string;

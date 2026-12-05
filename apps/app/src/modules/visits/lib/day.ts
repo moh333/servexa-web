@@ -30,6 +30,8 @@ export interface ArrangedDay {
   done: DayVisit[];
   total: number;
   completed: number;
+  /** The day's visits by state, queued work included: the home screen's breakdown. */
+  counts: Record<VisitStatus, number>;
 }
 
 export function withQueued(visit: Visit, queued: QueuedState | undefined): DayVisit {
@@ -61,7 +63,26 @@ export function arrangeDay(visits: readonly Visit[], queued: ReadonlyMap<number,
     done,
     total: day.length,
     completed: day.filter((item) => item.status === 'completed').length,
+    counts: countStatuses(day),
   };
+}
+
+function countStatuses(day: readonly DayVisit[]): Record<VisitStatus, number> {
+  const counts: Record<VisitStatus, number> = { unscheduled: 0, scheduled: 0, in_progress: 0, completed: 0, skipped: 0 };
+  for (const item of day) {
+    counts[item.status] += 1;
+  }
+  return counts;
+}
+
+export type DayPart = 'morning' | 'afternoon' | 'evening';
+
+/** Which greeting the hour calls for: morning until noon, afternoon until five. */
+export function dayPart(hour: number): DayPart {
+  if (hour >= 5 && hour < 12) {
+    return 'morning';
+  }
+  return hour >= 12 && hour < 17 ? 'afternoon' : 'evening';
 }
 
 /** Scheduled time has passed. */

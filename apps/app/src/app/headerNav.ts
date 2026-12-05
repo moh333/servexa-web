@@ -1,8 +1,5 @@
 /** The screens reached from the bottom navigation: their header shows the logo, not a back button. */
-const TOP_LEVEL = new Set(['/', '/devices', '/warranties', '/more']);
-
-/** Segments that are not screens of their own: one step up from them is home. */
-const NOT_SCREENS = new Set(['/visits', '/contracts']);
+const TOP_LEVEL = new Set(['/', '/visits', '/devices', '/warranties', '/more']);
 
 function normalise(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, '');
@@ -20,6 +17,5 @@ export function isTopLevel(pathname: string): boolean {
  */
 export function parentPath(pathname: string): string {
   const path = normalise(pathname);
-  const parent = path.slice(0, path.lastIndexOf('/')) || '/';
-  return NOT_SCREENS.has(parent) ? '/' : parent;
+  return path.slice(0, path.lastIndexOf('/')) || '/';
 }

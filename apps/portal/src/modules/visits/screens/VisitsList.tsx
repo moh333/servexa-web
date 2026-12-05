@@ -35,6 +35,7 @@ import {
   useRole,
   type DataTableColumn,
   type DataTableSortState,
+  SerialNumber,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import type { VisitOrderBy } from '../api/visits.api';
@@ -254,9 +255,7 @@ export function VisitsList() {
             >
               {row.device.name}
             </Link>
-            <span className="portal-entity-cell__code">
-              {row.device.serial_number}
-            </span>
+            <SerialNumber value={row.device.serial_number} className="portal-entity-cell__code" />
           </div>
         ) : (
           <span>{t.portal.common.notSpecified}</span>

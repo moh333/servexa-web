@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import { Building2, Cpu } from 'lucide-react';
-import { StatusBadge, WarrantyBadge } from '@servexa/shared';
+import { StatusBadge, WarrantyBadge, SerialNumber } from '@servexa/shared';
 import type { Device } from '../types';
 import '../devices.css';
 
@@ -8,7 +9,8 @@ export interface DeviceCardProps {
   onSelect: (device: Device) => void;
 }
 
-export function DeviceCard({ device, onSelect }: DeviceCardProps) {
+/** Memoised: a card re-renders only when its own device changes. */
+export const DeviceCard = memo(function DeviceCard({ device, onSelect }: DeviceCardProps) {
   return (
     <button
       type="button"
@@ -18,7 +20,7 @@ export function DeviceCard({ device, onSelect }: DeviceCardProps) {
       <div className="device-card__header">
         <div className="device-card__title-wrap">
           <span className="device-card__name">{device.name}</span>
-          <span className="device-card__serial">{device.serial_number}</span>
+          <SerialNumber value={device.serial_number} className="device-card__serial" />
         </div>
         <StatusBadge status={device.status} label={device.status_label} />
       </div>
@@ -43,4 +45,4 @@ export function DeviceCard({ device, onSelect }: DeviceCardProps) {
       </div>
     </button>
   );
-}
+});

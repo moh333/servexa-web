@@ -15,9 +15,16 @@ export interface ListVisitsParams {
   scheduled_from?: string;
   scheduled_to?: string;
   status?: string;
+  type?: string;
+  customer_id?: number | string;
+  /** Customer, device name or serial, contract reference. */
+  search?: string;
   device_id?: number;
+  /** action: awaiting a date, then booked by date, then done (newest first). */
+  orderBy?: 'scheduled_at' | 'action';
   direction?: 'asc' | 'desc';
   page?: number;
+  per_page?: number;
 }
 
 /** Past or filtered visits; for an engineer the API returns only their own. */
@@ -30,6 +37,12 @@ export async function listVisits(params: ListVisitsParams = {}): Promise<Paginat
   }
   const response = await client.get<PaginatedVisitsResponse>('/visits', { params: query });
   return response.data;
+}
+
+/** The customers of his visits, for the visits screen's filter. */
+export async function listVisitCustomers(): Promise<Array<{ id: number; name: string }>> {
+  const response = await client.get<{ data: Array<{ id: number; name: string }> }>('/visits/customers');
+  return response.data.data;
 }
 
 /** The whole day, every status: what is next, under way and done. */

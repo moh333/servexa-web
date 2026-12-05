@@ -42,6 +42,7 @@ export { LanguageToggle } from './LanguageToggle';
 export { Logo, type LogoProps } from './Logo';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
 export { Select, type SelectProps } from './Select';
+export { SerialNumber, type SerialNumberProps } from './SerialNumber';
 export { Spinner, type SpinnerProps } from './Spinner';
 export { SplashScreen, type SplashScreenProps } from './SplashScreen';
 export { StatCard, type StatCardAccent, type StatCardProps } from './StatCard';
@@ -52,6 +53,7 @@ export {
 } from './StatusBadge';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
 export { ThemeToggle } from './ThemeToggle';
+export { VirtualList, type VirtualListProps } from './VirtualList';
 export {
   WarrantyBadge,
   evaluateWarranty,

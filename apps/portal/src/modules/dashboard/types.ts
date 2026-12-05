@@ -61,7 +61,7 @@ export interface AttentionContract {
 export interface AttentionDevice {
   id: number;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   category: string;
   category_label: string;
   customer_id: number;

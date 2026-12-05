@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
+  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -15,7 +16,7 @@ import {
   Tag,
   User,
 } from 'lucide-react';
-import { useAuth } from '../../auth';
+import { useAuth } from '../../auth/hooks/useAuth';
 import {
   BottomSheet,
   Button,
@@ -23,6 +24,10 @@ import {
   usePushStatus,
   useLocale,
   useTheme,
+  Avatar,
+  getTenant,
+  tenantFromHost,
+  useOrganization,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import type { Locale } from '@servexa/shared';
@@ -30,6 +35,39 @@ import { APP_VERSION } from '@servexa/shared';
 import type { ThemeMode } from '@servexa/shared';
 import '../more.css';
 import { AppHeader } from '../../../app/AppHeader';
+
+/** Who is signed in, and where: one card, opening the profile. */
+function AccountCard({ onOpen }: { onOpen: () => void }) {
+  const { user } = useAuth();
+  const { dir, t } = useLocale();
+  const [tenant] = useState<string | null>(() => tenantFromHost() ?? getTenant());
+  const { state: organization } = useOrganization(tenant);
+  const ChevronIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
+  const organizationName = organization.name ?? tenant;
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <button type="button" className="more-account" onClick={onOpen} aria-label={`${t.more.profile}: ${user.name}`}>
+      <Avatar name={user.name} src={user.avatar_url} size="lg" />
+      <span className="more-account__text">
+        <span className="more-account__name">{user.name}</span>
+        <span className="more-account__email">
+          <bdi dir="ltr">{user.email}</bdi>
+        </span>
+        {organizationName ? (
+          <span className="more-account__org">
+            <Building2 size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{organizationName}</span>
+          </span>
+        ) : null}
+      </span>
+      <ChevronIcon size={18} strokeWidth={1.75} aria-hidden="true" className="more-account__chevron" />
+    </button>
+  );
+}
 
 export function More() {
   const { logout } = useAuth();
@@ -82,6 +120,8 @@ export function More() {
       <AppHeader title={t.more.title} />
 
       <main className="more-body">
+        <AccountCard onOpen={() => navigate('/more/profile')} />
+
         {/* Account */}
         <section className="more-group" aria-label={t.more.groups.account}>
           <h2 className="more-group__title">{t.more.groups.account}</h2>

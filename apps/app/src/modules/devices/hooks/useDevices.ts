@@ -1,13 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocale } from '@servexa/shared';
-import { apiError } from '@servexa/shared';
+import { usePagedList, useCachedQuery, useLocale } from '@servexa/shared';
+import { useOwner } from '../../../offline/useOutbox';
 import { listCustomersDropdown, listDevices } from '../api/devices.api';
-import type {
-  CustomerOption,
-  Device,
-  DeviceCategory,
-  DeviceStatus,
-} from '../types';
+import type { CustomerOption, Device, DeviceCategory, DeviceStatus } from '../types';
 
 export interface UseDevicesParams {
   customer_id: string;
@@ -27,138 +21,29 @@ export interface UseDevicesResult {
   refresh: () => void;
 }
 
-export function useDevices({
-  customer_id,
-  category,
-  status,
-  search,
-}: UseDevicesParams): UseDevicesResult {
+/**
+ * The device list, paged by the server. What was loaded is kept in memory,
+ * so coming back to the list shows it at once while it is refreshed.
+ */
+export function useDevices({ customer_id, category, status, search }: UseDevicesParams): UseDevicesResult {
   const { locale, t } = useLocale();
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [customers, setCustomers] = useState<CustomerOption[]>([]);
-  const [page, setPage] = useState<number>(1);
-  const [lastPage, setLastPage] = useState<number>(1);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshTick, setRefreshTick] = useState<number>(0);
+  const owner = useOwner();
+  const query = { customer_id, category, status, search: search.trim() };
+  const key = owner ? `devices|${owner}|${locale}|${JSON.stringify(query)}` : null;
 
-  useEffect(() => {
-    let active = true;
-
-    listCustomersDropdown()
-      .then((items) => {
-        if (active) {
-          setCustomers(items);
-        }
-      })
-      .catch(() => {
-        // Customer dropdown is auxiliary
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [locale]);
-
-  useEffect(() => {
-    let active = true;
-
-    listDevices({
-      customer_id,
-      category,
-      status,
-      search,
-      page: 1,
-    })
-      .then((res) => {
-        if (active) {
-          setDevices(res.data);
-          setPage(res.meta.current_page);
-          setLastPage(res.meta.last_page);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(apiError(err, t.errors.devicesLoadFailed).message);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [
-    customer_id,
-    category,
-    status,
-    search,
-    locale,
-    refreshTick,
-    t.errors.devicesLoadFailed,
-  ]);
-
-  const loadMore = useCallback(() => {
-    if (loading || loadingMore || page >= lastPage) {
-      return;
-    }
-
-    const nextPage = page + 1;
-    setLoadingMore(true);
-
-    listDevices({
-      customer_id,
-      category,
-      status,
-      search,
-      page: nextPage,
-    })
-      .then((res) => {
-        setDevices((prev) => {
-          const existingIds = new Set(prev.map((d) => d.id));
-          const appended = res.data.filter((d) => !existingIds.has(d.id));
-          return [...prev, ...appended];
-        });
-        setPage(res.meta.current_page);
-        setLastPage(res.meta.last_page);
-      })
-      .catch((err: unknown) => {
-        setError(apiError(err, t.errors.devicesLoadFailed).message);
-      })
-      .finally(() => {
-        setLoadingMore(false);
-      });
-  }, [
-    loading,
-    loadingMore,
-    page,
-    lastPage,
-    customer_id,
-    category,
-    status,
-    search,
-    t.errors.devicesLoadFailed,
-  ]);
-
-  const refresh = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    setRefreshTick((prev) => prev + 1);
-  }, []);
+  const list = usePagedList<Device>(key, (page) => listDevices({ ...query, page }), t.errors.devicesLoadFailed);
+  // The customer filter's choices; auxiliary, so a failure only leaves it empty
+  const customers = useCachedQuery<CustomerOption[]>(owner ? `customers-dropdown|${owner}|${locale}` : null, listCustomersDropdown);
 
   return {
-    devices,
-    customers,
-    loading,
-    loadingMore,
-    error,
-    hasMore: page < lastPage,
-    loadMore,
-    refresh,
+    devices: list.items,
+    customers: customers.data ?? [],
+    loading: list.loading,
+    loadingMore: list.loadingMore,
+    // With rows already shown, a failed refresh keeps them rather than an error page
+    error: list.items.length > 0 ? null : list.error,
+    hasMore: list.hasMore,
+    loadMore: list.loadMore,
+    refresh: list.refresh,
   };
 }

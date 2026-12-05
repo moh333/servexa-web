@@ -16,14 +16,3 @@ export function plannedTimes(first: string, count: number, intervalMinutes: numb
   const [, year, month, day, hour, minute] = match.map(Number);
   return Array.from({ length: count }, (_, position) => new Date(year, month - 1, day, hour, minute + position * intervalMinutes));
 }
-
-/** "2026-11" as the month's name in the locale, for "due in …". */
-export function monthLabel(dueMonth: string | null, locale: string): string | null {
-  const match = /^(\d{4})-(\d{2})$/.exec(dueMonth ?? '');
-  if (!match) {
-    return null;
-  }
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long', year: 'numeric' }).format(
-    new Date(Number(match[1]), Number(match[2]) - 1, 1),
-  );
-}

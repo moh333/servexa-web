@@ -334,3 +334,59 @@ button.more-row:hover:not(:disabled) {
   color: var(--color-text-muted);
   line-height: var(--leading-relaxed);
 }
+
+/* Who is signed in, and where: first on the screen, opening the profile */
+.more-account {
+  /* The body scrolls; the card keeps its height rather than shrink to fit */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.more-account__text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.more-account__text > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.more-account__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.more-account__email {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.more-account__org {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.more-account__chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}

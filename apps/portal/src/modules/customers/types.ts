@@ -63,7 +63,7 @@ export interface CustomerTabContract {
 export interface CustomerTabDevice {
   id: number;
   customer_id: number;
-  serial_number: string;
+  serial_number: string | null;
   name: string;
   model: string | null;
   manufacturer: string | null;
@@ -93,7 +93,7 @@ export interface CustomerTabVisit {
   device: {
     id: number;
     name: string;
-    serial_number: string;
+    serial_number: string | null;
     model: string | null;
   } | null;
   contract_id: number | null;

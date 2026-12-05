@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ClipboardList, Cpu, FileText, MapPin, Phone, User } from 'lucide-react';
-import { formatDate, interpolate, useLocale } from '@servexa/shared';
+import { formatDate, interpolate, useLocale, SerialNumber } from '@servexa/shared';
 import { useLastVisit } from '../hooks/useVisitData';
 import { addressParts, mapsHref, telHref } from '../lib/day';
 import type { Visit } from '../types';
@@ -65,27 +65,24 @@ export function VisitFacts({ visit }: { visit: Visit }) {
           <span className="field-fact__body">
             <span className="field-fact__label">{tv.device}</span>
             <span className="field-fact__value field-fact__value--strong">{visit.device?.name ?? tv.noValue}</span>
-            {visit.device?.serial_number ? (
-              <span className="field-fact__value field-ltr">{visit.device.serial_number}</span>
-            ) : null}
+            {visit.device ? <SerialNumber value={visit.device.serial_number} className="field-fact__value" /> : null}
           </span>
           <Chevron size={18} strokeWidth={1.75} aria-label={tv.viewDevice} />
         </Link>
 
         {visit.contract ? (
           <>
-            <Link to={`/contracts/${visit.contract.id}`} className="field-fact field-fact--link">
+            <div className="field-fact">
               <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
               <span className="field-fact__body">
                 <span className="field-fact__label">{tv.contract}</span>
                 <span className="field-fact__value">
-                  <span className="field-ltr">{visit.contract.reference}</span>
+                  <bdi dir="ltr">{visit.contract.reference}</bdi>
                   {' · '}
                   {visit.contract.coverage_type_label}
                 </span>
               </span>
-              <Chevron size={18} strokeWidth={1.75} aria-label={tv.viewContract} />
-            </Link>
+            </div>
             {visit.contract.coverage_notes ? (
               <div className="field-notes">
                 <span className="field-fact__label">{tv.coverageNotes}</span>

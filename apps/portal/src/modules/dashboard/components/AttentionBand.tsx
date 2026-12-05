@@ -8,6 +8,7 @@ import {
   interpolate,
   selectPlural,
   useLocale,
+  serialText,
 } from '@servexa/shared';
 import { shiftDateKey } from '../../visits/utils';
 import type { DashboardAtRisk, DashboardAttention } from '../types';
@@ -189,7 +190,7 @@ export function AttentionBand({ atRisk, attention, attentionError, date, alertDa
             key: device.id,
             to: `/devices/${device.id}`,
             primary: device.name,
-            secondary: device.serial_number,
+            secondary: serialText(device.serial_number, t),
             meta: device.customer_name ?? notSpecified,
           }))}
         />

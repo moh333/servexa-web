@@ -29,6 +29,7 @@ import {
   useLocale,
   type CoverageType,
   type EntityPickerItem,
+  serialText,
 } from '@servexa/shared';
 import type { Customer } from '../../customers/types';
 import {
@@ -333,7 +334,7 @@ export function ContractFormModal({
       ...unavailableSelected.map((dev) => ({
         id: dev.id,
         title: dev.name,
-        subtitle: dev.serial_number || undefined,
+        subtitle: serialText(dev.serial_number, t),
         badge: (
           <span className="portal-contract-unavailable-badge">
             {t.portal.contracts.fields.unavailableBadge}
@@ -343,7 +344,7 @@ export function ContractFormModal({
       ...availableDevices.map((dev) => ({
         id: dev.id,
         title: dev.name,
-        subtitle: dev.serial_number,
+        subtitle: serialText(dev.serial_number, t),
         badge: <StatusBadge status={dev.status} label={dev.status_label} />,
       })),
     ];

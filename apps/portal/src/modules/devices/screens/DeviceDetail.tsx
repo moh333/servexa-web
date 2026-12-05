@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -23,6 +23,7 @@ import {
   useLocale,
   type DataTableColumn,
   useRole,
+  SerialNumber,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { DeviceFormModal } from '../components/DeviceFormModal';
@@ -213,11 +214,10 @@ export function DeviceDetail() {
     },
   ];
 
-  const fields: Array<{ label: string; value: string; ltr?: boolean }> = [
+  const fields: Array<{ label: string; value: ReactNode; ltr?: boolean }> = [
     {
       label: t.portal.devices.fields.serialNumber,
-      value: device.serial_number,
-      ltr: true,
+      value: <SerialNumber value={device.serial_number} />,
     },
     {
       label: t.portal.devices.fields.model,

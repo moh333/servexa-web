@@ -6,6 +6,7 @@ import {
   StatusBadge,
   useLocale,
   type EntityPickerItem,
+  serialText,
 } from '@servexa/shared';
 import { listAvailableCustomerDevices } from '../api/contracts.api';
 import type { AvailableCustomerDevice } from '../types';
@@ -78,10 +79,10 @@ export function ContractDevicePickerModal({
       availableDevices.map((dev) => ({
         id: dev.id,
         title: dev.name,
-        subtitle: dev.serial_number,
+        subtitle: serialText(dev.serial_number, t),
         badge: <StatusBadge status={dev.status} label={dev.status_label} />,
       })),
-    [availableDevices],
+    [availableDevices, t],
   );
 
   if (!open) {

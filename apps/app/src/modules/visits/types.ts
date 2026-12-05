@@ -13,7 +13,7 @@ export interface VisitDeviceSummary {
   id: number;
   customer_id?: number;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   model?: string | null;
   category: string;
   category_label: string;

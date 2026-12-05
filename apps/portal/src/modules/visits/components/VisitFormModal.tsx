@@ -9,6 +9,7 @@ import {
   localDateTimeToIso,
   useLocale,
   type ParsedApiError,
+  serialText,
 } from '@servexa/shared';
 import { VISIT_TYPES } from '../constants';
 import { useCustomerDevices } from '../hooks/useCustomerDevices';
@@ -183,14 +184,14 @@ export function VisitFormModal({
                 <option value="">{tv.fields.selectDevice}</option>
                 {devices.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {`${d.name} — ${d.serial_number}`}
+                    {`${d.name} — ${serialText(d.serial_number, t)}`}
                   </option>
                 ))}
                 {initialVisit?.device &&
                 !devices.some((d) => d.id === initialVisit.device_id) &&
                 customerId === initialVisit.customer?.id ? (
                   <option value={initialVisit.device_id}>
-                    {`${initialVisit.device.name} — ${initialVisit.device.serial_number}`}
+                    {`${initialVisit.device.name} — ${serialText(initialVisit.device.serial_number, t)}`}
                   </option>
                 ) : null}
               </Select>

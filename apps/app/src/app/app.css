@@ -36,3 +36,79 @@
 .app-offline main {
   padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--app-offline-height) + var(--space-6));
 }
+
+/* Route skeletons: in the main bundle, since they show before a screen's own styles load */
+.app-skeleton-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.app-skeleton-body {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-start: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-4));
+  padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-6));
+  padding-inline: var(--space-4);
+  overflow: hidden;
+}
+
+.app-skeleton-body > * {
+  flex-shrink: 0;
+}
+
+.app-skeleton-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-skeleton-content > * {
+  flex-shrink: 0;
+}
+
+.app-skeleton-greeting {
+  block-size: 56px;
+  border-radius: var(--radius-lg);
+}
+
+.app-skeleton-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.app-skeleton-figure {
+  block-size: 96px;
+  border-radius: var(--radius-lg);
+}
+
+.app-skeleton-strip {
+  block-size: 64px;
+  border-radius: var(--radius-lg);
+}
+
+.app-skeleton-hero {
+  block-size: 200px;
+  border-radius: var(--radius-lg);
+}
+
+.app-skeleton-card {
+  block-size: 108px;
+  border-radius: var(--radius-md);
+}
+
+.app-skeleton-search {
+  block-size: var(--touch-target-min);
+  border-radius: var(--radius-md);
+}
+
+.app-skeleton-menu {
+  block-size: 320px;
+  border-radius: var(--radius-lg);
+}

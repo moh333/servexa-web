@@ -14,6 +14,7 @@ import {
   useRole,
   type DataTableColumn,
   type DataTableSortState,
+  SerialNumber,
 } from '@servexa/shared';
 import {
   getWarrantySummaryWithWindow,
@@ -196,7 +197,7 @@ export function WarrantiesWorklist() {
           <Link to={`/devices/${row.id}`} className="portal-entity-cell__link">
             {row.name}
           </Link>
-          <span className="portal-entity-cell__code">{row.serial_number}</span>
+          <SerialNumber value={row.serial_number} className="portal-entity-cell__code" />
         </div>
       ),
     },

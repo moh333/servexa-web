@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Lock,
 } from 'lucide-react';
-import { changePasswordRequest } from '../../auth';
+import { changePasswordRequest } from '../../auth/api/auth.api';
 import {
   Button,
   Card,

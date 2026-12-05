@@ -10,7 +10,7 @@ import {
   useAuthContext,
 } from '@servexa/shared';
 import { outboxOwnerFor, setOutboxOwner, startOutboxSync } from '../offline/outbox';
-import { SyncNotices } from '../modules/visits';
+import { SyncNotices } from '../modules/visits/components/SyncNotices';
 import { LocaleProvider, useLocale } from '@servexa/shared';
 import { ThemeProvider } from '@servexa/shared';
 import { AppRouter } from './router';

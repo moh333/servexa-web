@@ -1,4 +1,4 @@
-import type { Locale } from '../i18n';
+import type { Dictionary, Locale } from '../i18n';
 
 export interface PluralForms {
   one: string;
@@ -8,8 +8,13 @@ export interface PluralForms {
   other: string;
 }
 
+/**
+ * The BCP 47 tag every formatter uses. Latin digits in both languages
+ * (-u-nu-latn): Arabic keeps its month names, day periods and ordering,
+ * but 30 is written 30, not as Arabic-Indic digits.
+ */
 export function localeTag(locale: Locale): string {
-  return locale === 'ar' ? 'ar-EG' : 'en-US';
+  return locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US-u-nu-latn';
 }
 
 export function formatNumber(value: number, locale: Locale): string {
@@ -96,6 +101,21 @@ export function formatTime(
   }
 }
 
+/** "2026-11" as the month's name and year; '' when it is not a month. */
+export function formatMonth(value: string | null | undefined, locale: Locale): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(value ?? '');
+  if (!match) {
+    return '';
+  }
+  try {
+    return new Intl.DateTimeFormat(localeTag(locale), { month: 'long', year: 'numeric' }).format(
+      new Date(Number(match[1]), Number(match[2]) - 1, 1),
+    );
+  } catch {
+    return value ?? '';
+  }
+}
+
 export function formatDateTime(
   value: string | null | undefined,
   locale: Locale,
@@ -104,4 +124,10 @@ export function formatDateTime(
     return '';
   }
   return `${formatDate(value, locale)} ${formatTime(value, locale)}`;
+}
+
+/** A device's serial as text, or "no serial number" for one recorded without. */
+export function serialText(value: string | null | undefined, t: Pick<Dictionary, 'devices'>): string {
+  const serial = (value ?? '').trim();
+  return serial || t.devices.noSerial;
 }

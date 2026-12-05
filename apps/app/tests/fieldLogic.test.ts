@@ -123,3 +123,26 @@ test('call and directions links', () => {
   assert.deepEqual(addressParts({ address: ' 1 Nile St ', city: 'Giza', governorate: 'Giza' }), ['1 Nile St', 'Giza']);
   assert.equal(mapsHref(null), null);
 });
+
+test('the day counts its visits by state, and the greeting follows the hour', async () => {
+  const { arrangeDay: arrange, dayPart } = await import('../src/modules/visits/lib/day.ts');
+  const base = { device_id: 1, device: null, engineer_id: 1, engineer: null, type: 'preventive', type_label: '', title: null, completed_at: null, status_label: '', findings: null, actions_taken: null, parts_used: null, customer_signature: null, notes: null } as const;
+  const day = arrange(
+    [
+      { ...base, id: 1, scheduled_at: '2026-12-05T08:00:00Z', status: 'completed' },
+      { ...base, id: 2, scheduled_at: '2026-12-05T09:00:00Z', status: 'scheduled' },
+      { ...base, id: 3, scheduled_at: '2026-12-05T10:00:00Z', status: 'scheduled' },
+      { ...base, id: 4, scheduled_at: '2026-12-05T11:00:00Z', status: 'skipped' },
+    ],
+    // Arrived offline: already counts as under way
+    new Map([[2, { arrivedAt: '2026-12-05T09:05:00Z', waiting: true }]]),
+  );
+  assert.deepEqual(day.counts, { unscheduled: 0, scheduled: 1, in_progress: 1, completed: 1, skipped: 1 });
+
+  assert.equal(dayPart(6), 'morning');
+  assert.equal(dayPart(11), 'morning');
+  assert.equal(dayPart(12), 'afternoon');
+  assert.equal(dayPart(16), 'afternoon');
+  assert.equal(dayPart(17), 'evening');
+  assert.equal(dayPart(2), 'evening');
+});

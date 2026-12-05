@@ -7,7 +7,8 @@ import {
   Phone,
   User as UserIcon,
 } from 'lucide-react';
-import { updateProfileRequest, useAuth } from '../../auth';
+import { updateProfileRequest } from '../../auth/api/auth.api';
+import { useAuth } from '../../auth/hooks/useAuth';
 import {
   AvatarEditor,
   Button,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiError, useLocale } from '@servexa/shared';
+import { apiError, memoryGet, memorySet, useLocale } from '@servexa/shared';
 import { cacheGet, cacheSet } from '../../../offline/cache';
 import { useOwner } from '../../../offline/useOutbox';
 
@@ -18,6 +18,9 @@ export interface CachedResource<T> {
 /**
  * Show the phone's copy at once, then replace it with the server's. With no
  * signal the copy stays, with when it was saved; with no copy, the error.
+ * The last answer is also kept in memory, so a screen opened again in the
+ * same session paints it in its first frame rather than after the phone's
+ * storage answers.
  */
 export function useCachedResource<T>(
   cacheKey: string | null,
@@ -26,7 +29,8 @@ export function useCachedResource<T>(
 ): CachedResource<T> {
   const owner = useOwner();
   const { locale } = useLocale();
-  const [data, setData] = useState<T | null>(null);
+  const memoryKey = owner && cacheKey ? `resource|${owner}|${cacheKey}|${locale}` : null;
+  const [data, setData] = useState<T | null>(() => memoryGet<T>(memoryKey) ?? null);
   // The request whose answer (or failure) is in: loading until it is this one
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +67,7 @@ export function useCachedResource<T>(
           return;
         }
         setData(value);
+        memorySet(`resource|${owner}|${cacheKey}|${locale}`, value);
         setFetchedAt(Date.now());
         setSavedAt(null);
         setError(null);
@@ -83,7 +88,7 @@ export function useCachedResource<T>(
     return () => {
       active = false;
     };
-  }, [owner, cacheKey, requestKey]);
+  }, [owner, cacheKey, requestKey, locale]);
 
   const refresh = useCallback(() => setTick((value) => value + 1), []);
 

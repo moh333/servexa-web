@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocale } from '@servexa/shared';
-import { apiError } from '@servexa/shared';
+import { useCachedQuery, useLocale } from '@servexa/shared';
+import { useOwner } from '../../../offline/useOutbox';
 import { getDevice } from '../api/devices.api';
 import type { Device } from '../types';
 
@@ -11,51 +10,21 @@ export interface UseDeviceResult {
   reload: () => void;
 }
 
+/** One device; opened again in the session, it shows at once and refreshes behind. */
 export function useDevice(deviceId: number | null): UseDeviceResult {
   const { locale, t } = useLocale();
-  const [device, setDevice] = useState<Device | null>(null);
-  const [loading, setLoading] = useState<boolean>(Boolean(deviceId));
-  const [error, setError] = useState<string | null>(null);
-  const [reloadTick, setReloadTick] = useState<number>(0);
-
-  useEffect(() => {
-    if (!deviceId || Number.isNaN(deviceId)) {
-      return;
-    }
-
-    let active = true;
-
-    getDevice(deviceId)
-      .then((fetched) => {
-        if (active) {
-          setDevice(fetched);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(apiError(err, t.errors.deviceLoadFailed).message);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [deviceId, locale, reloadTick, t.errors.deviceLoadFailed]);
-
-  const reload = useCallback(() => {
-    if (!deviceId) {
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setReloadTick((prev) => prev + 1);
-  }, [deviceId]);
-
-  return { device, loading, error, reload };
+  const owner = useOwner();
+  const valid = deviceId !== null && Number.isInteger(deviceId) && deviceId > 0;
+  const query = useCachedQuery<Device>(
+    owner && valid ? `device|${owner}|${locale}|${deviceId}` : null,
+    () => getDevice(deviceId as number),
+    t.errors.deviceLoadFailed,
+  );
+  return {
+    device: query.data,
+    loading: query.loading,
+    // A failed refresh keeps the device shown rather than an error page
+    error: query.data ? null : query.error,
+    reload: query.refresh,
+  };
 }

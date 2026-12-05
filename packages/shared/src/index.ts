@@ -67,6 +67,8 @@ export {
 export {
   formatDate,
   formatDateTime,
+  formatMonth,
+  serialText,
   formatNumber,
   formatTime,
   interpolate,
@@ -110,6 +112,9 @@ export { useOrganization } from './tenant/useOrganization';
 export { OrganizationName } from './tenant/OrganizationName';
 export { SERVEXA_HOME_URL, TenantNotFound } from './tenant/TenantNotFound';
 export { useDebounce } from './lib/useDebounce';
+export { memoryClear, memoryGet, memorySet } from './lib/memoryCache';
+export { usePagedList, type Page, type PageMeta, type PagedList } from './lib/usePagedList';
+export { useCachedQuery, type CachedQuery } from './lib/useCachedQuery';
 export {
   hasRoleAbility,
   useRole,

@@ -26,6 +26,8 @@ export interface ImportRow {
     model: string | null;
     owner: CustomerRef | null;
     created?: boolean;
+    /** No serial: nothing to match on, so the row creates a device of its own. */
+    without_serial?: boolean;
   };
   contract: {
     action: EntityAction;
@@ -66,6 +68,8 @@ export interface ImportSummary {
   customers_existing: number;
   devices_new: number;
   devices_existing: number;
+  /** New devices with no serial: created again on every import of the same sheet. */
+  devices_without_serial?: number;
   contracts_new: number;
   contracts_duplicate: number;
   customers_created?: number;

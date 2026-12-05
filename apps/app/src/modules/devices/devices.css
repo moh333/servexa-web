@@ -100,6 +100,19 @@
   gap: var(--space-3);
 }
 
+/* Off-screen cards skip layout and paint; the estimate keeps the scrollbar steady */
+.devices-list__item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+
+.devices-list__more {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .device-card {
   display: flex;
   flex-direction: column;
@@ -356,15 +369,12 @@
   unicode-bidi: isolate;
 }
 
-.device-detail-link {
+/* The contract's reference, as text: there is no contract page in the app */
+.device-detail-contract {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--color-primary);
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .device-detail-actions {

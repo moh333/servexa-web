@@ -10,6 +10,7 @@ import {
   interpolate,
   useLocale,
   type DataTableColumn,
+  SerialNumber,
 } from '@servexa/shared';
 import type { EntityAction, ImportRow, RowOverride } from '../types';
 
@@ -247,7 +248,7 @@ export function RowsTable({ rows, resolve }: RowsTableProps) {
       render: (row) => (
         <div className="portal-import-cell">
           {chip('device', row)}
-          <span className="portal-import-cell__primary" dir="ltr">{row.device.serial_number ?? '—'}</span>
+          <SerialNumber value={row.device.serial_number} className="portal-import-cell__primary" />
           {row.device.model ? <span className="portal-import-cell__secondary" dir="ltr">{row.device.model}</span> : null}
         </div>
       ),

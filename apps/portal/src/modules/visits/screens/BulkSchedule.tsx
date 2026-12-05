@@ -27,6 +27,7 @@ import {
   useLocale,
   type DataTableColumn,
   type ParsedApiError,
+  SerialNumber,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { useDevices } from '../../devices/hooks/useDevices';
@@ -43,7 +44,7 @@ import '../visits.css';
 interface SelectedDevice {
   id: number;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   customer_name: string | null;
   contract_reference: string | null;
 }
@@ -230,7 +231,7 @@ export function BulkSchedule() {
       render: (row) => (
         <div className="portal-entity-cell">
           <span className="portal-entity-cell__name">{row.name}</span>
-          <span className="portal-entity-cell__code">{row.serial_number}</span>
+          <SerialNumber value={row.serial_number} className="portal-entity-cell__code" />
           {invalidIds.has(row.id) ? (
             <span className="portal-invalid-tag">{ts.invalidBadge}</span>
           ) : null}
@@ -504,7 +505,7 @@ export function BulkSchedule() {
                         <span className="portal-bulk-preview__device">
                           <span className="portal-entity-cell__name">{device.name}</span>
                           <span className="portal-entity-cell__code">
-                            {device.serial_number}
+                            <SerialNumber value={device.serial_number} />
                             {device.customer_name ? ` · ${device.customer_name}` : ''}
                           </span>
                           {invalid ? (

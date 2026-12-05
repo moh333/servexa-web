@@ -40,7 +40,7 @@ export interface WarrantyDevice {
   customer_id: number;
   customer: WarrantyCustomerSummary | null;
   active_contract: WarrantyActiveContract | null;
-  serial_number: string;
+  serial_number: string | null;
   name: string;
   model: string | null;
   manufacturer: string | null;

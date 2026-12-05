@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -78,9 +78,8 @@ export function WarrantiesList() {
       : (listQuery.devices.find((device) => device.active_contract?.id === filter.contractId)?.active_contract
           ?.reference ?? null);
 
-  const handleSelectDevice = (device: WarrantyDevice) => {
-    navigate(`/devices/${device.id}`);
-  };
+  // Stable, so the memoised rows do not re-render when the list grows
+  const handleSelectDevice = useCallback((device: WarrantyDevice) => navigate(`/devices/${device.id}`), [navigate]);
 
   const handleRetry = () => {
     summaryQuery.refresh();

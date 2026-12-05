@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { memo } from 'react';
 import { Building2, Calendar, FileText } from 'lucide-react';
-import { formatCoverage, useLocale } from '@servexa/shared';
+import { formatCoverage, useLocale, SerialNumber } from '@servexa/shared';
 import { formatDate, selectPlural } from '@servexa/shared';
 import type { WarrantyDevice, WarrantyUrgencyTone } from '../types';
 import '../warranties.css';
@@ -24,7 +24,8 @@ export function getWarrantyUrgencyTone(
   return 'neutral';
 }
 
-export function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
+/** Memoised: a row re-renders only when its own device changes. */
+export const WarrantyRow = memo(function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
   const { locale, t } = useLocale();
   const days = device.warranty_days_remaining ?? 0;
   const tone = getWarrantyUrgencyTone(days);
@@ -51,7 +52,7 @@ export function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
     >
       <div className="warranty-row__details">
         <span className="warranty-row__name">{device.name}</span>
-        <span className="warranty-row__serial">{device.serial_number}</span>
+        <SerialNumber value={device.serial_number} className="warranty-row__serial" />
 
         <div className="warranty-row__meta">
           {device.customer ? (
@@ -62,17 +63,13 @@ export function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
           ) : null}
 
           {device.active_contract ? (
-            <Link
-              to={`/contracts/${device.active_contract.id}`}
-              className="warranty-row__contract-link"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <span className="warranty-row__chip">
               <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span className="warranty-row__contract-ref">
+              <bdi dir="ltr" className="warranty-row__contract-ref">
                 {device.active_contract.reference}
-              </span>
+              </bdi>
               <span>({formatCoverage(device.active_contract)})</span>
-            </Link>
+            </span>
           ) : null}
 
           {device.warranty_ends_at ? (
@@ -91,4 +88,4 @@ export function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
       </div>
     </div>
   );
-}
+});
