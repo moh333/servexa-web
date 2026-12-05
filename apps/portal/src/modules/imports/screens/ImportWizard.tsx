@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, Info, Loader2, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarClock, Info, Loader2, Upload } from 'lucide-react';
 import {
   Button,
   Card,
@@ -13,12 +13,13 @@ import {
 } from '@servexa/shared';
 import { PortalPageBar } from '../../../app/PortalPageBar';
 import { useCustomersDropdown } from '../../customers';
+import { listEngineers } from '../../visits';
 import { analyzeImport, commitImport, previewImport } from '../api/imports.api';
 import { RowsTable } from '../components/RowsTable';
 import { StepIndicator } from '../components/StepIndicator';
 import { SummaryBar } from '../components/SummaryBar';
 import { UploadStep } from '../components/UploadStep';
-import type { ImportAnalysis, ImportRejection, RowOverride } from '../types';
+import type { ImportAnalysis, ImportRejection, RowOverride, VisitsChoice } from '../types';
 import { currentMonth, formatMonth, importStatement, rejectionOf } from '../utils';
 import '../imports.css';
 
@@ -46,6 +47,33 @@ export function ImportWizard() {
   const [committing, setCommitting] = useState<boolean>(false);
   const [commitError, setCommitError] = useState<string | null>(null);
   const previewRequest = useRef<number>(0);
+  // The month's visits: off unless the manager chooses, and for one engineer
+  const [visits, setVisits] = useState<VisitsChoice>({ enabled: false, engineer_id: null });
+  const [engineers, setEngineers] = useState<Array<{ id: number; name: string }>>([]);
+  const [engineersError, setEngineersError] = useState<string | null>(null);
+  const hasAnalysis = analysis !== null;
+
+  useEffect(() => {
+    if (!hasAnalysis) {
+      return;
+    }
+    let active = true;
+    listEngineers()
+      .then((options) => {
+        if (active) {
+          setEngineers(options.map((option) => ({ id: option.id, name: option.name })));
+          setEngineersError(null);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setEngineersError(tp.visits.engineersFailed);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [hasAnalysis, tp.visits.engineersFailed]);
 
   const customerOptions = useMemo(
     () => customers.map((customer) => ({ id: customer.id, name: customer.name, code: customer.code })),
@@ -63,6 +91,7 @@ export function ImportWizard() {
       const result = await analyzeImport(file, month);
       setAnalysis(result);
       setOverrides(new Map());
+      setVisits({ enabled: false, engineer_id: null });
       setCommitError(null);
       setPreviewError(null);
     } catch (err: unknown) {
@@ -84,6 +113,22 @@ export function ImportWizard() {
       next.delete(rowNumber);
     }
     setOverrides(next);
+    await rerunPreview(next, visits);
+  };
+
+  const handleVisits = async (next: VisitsChoice) => {
+    setVisits(next);
+    // Turned on without an engineer yet: nothing to plan until one is chosen
+    if (next.enabled && !next.engineer_id) {
+      return;
+    }
+    await rerunPreview(overrides, next);
+  };
+
+  const rerunPreview = async (nextOverrides: Map<number, RowOverride>, nextVisits: VisitsChoice) => {
+    if (!analysis) {
+      return;
+    }
     setCommitError(null);
 
     // Only the latest choice's preview is shown
@@ -91,7 +136,7 @@ export function ImportWizard() {
     const request = previewRequest.current;
     setUpdating(true);
     try {
-      const result = await previewImport(analysis.analysis_id, [...next.values()]);
+      const result = await previewImport(analysis.analysis_id, [...nextOverrides.values()], nextVisits);
       if (request === previewRequest.current) {
         setAnalysis(result);
         setPreviewError(null);
@@ -114,7 +159,7 @@ export function ImportWizard() {
     setCommitting(true);
     setCommitError(null);
     try {
-      const record = await commitImport(analysis.analysis_id, [...overrides.values()]);
+      const record = await commitImport(analysis.analysis_id, [...overrides.values()], visits);
       navigate(`/imports/${record.id}`, { state: { justImported: true } });
     } catch (err: unknown) {
       setCommitError(apiError(err, tp.commitFailed).message);
@@ -169,7 +214,17 @@ export function ImportWizard() {
   const summary = analysis.summary;
   const counts = { customers: summary.customers_new, devices: summary.devices_new, contracts: summary.contracts_new };
   const excluded = summary.rows_total - summary.rows_importable - summary.rows_conflict;
-  const canCommit = summary.rows_conflict === 0 && summary.rows_importable > 0 && !updating && !committing;
+  const visitsPlan = visits.enabled ? analysis.visits : null;
+  const visitsNew = visitsPlan?.new ?? 0;
+  const visitsPending = visits.enabled && !visits.engineer_id;
+  const canCommit =
+    summary.rows_conflict === 0 && (summary.rows_importable > 0 || visitsNew > 0) && !visitsPending && !updating && !committing;
+  const visitsLine = visitsPlan
+    ? interpolate(selectPlural(tp.visits.planned, visitsPlan.new, locale), {
+        engineer: visitsPlan.engineer.name,
+        month: formatMonth(visitsPlan.month, locale),
+      })
+    : null;
 
   return (
     <div className="portal-import-screen">
@@ -198,6 +253,53 @@ export function ImportWizard() {
         </div>
       ) : null}
 
+      <Card className="portal-import-visits">
+        <label className="portal-import-visits__toggle">
+          <input
+            type="checkbox"
+            checked={visits.enabled}
+            onChange={(event) => void handleVisits({ ...visits, enabled: event.target.checked })}
+            disabled={committing}
+          />
+          <span>
+            <span className="portal-import-visits__title">
+              <CalendarClock size={18} strokeWidth={1.75} aria-hidden="true" />
+              {tp.visits.toggle}
+            </span>
+            <span className="portal-import-hint">{tp.visits.hint}</span>
+          </span>
+        </label>
+        {visits.enabled ? (
+          <div className="portal-import-visits__body">
+            <label className="portal-import-visits__engineer">
+              <span>{tp.visits.engineer}</span>
+              <select
+                value={visits.engineer_id ?? ''}
+                onChange={(event) => void handleVisits({ ...visits, engineer_id: Number(event.target.value) || null })}
+                disabled={committing}
+                aria-invalid={visitsPending}
+              >
+                <option value="">{tp.visits.chooseEngineer}</option>
+                {engineers.map((engineer) => (
+                  <option key={engineer.id} value={engineer.id}>
+                    {engineer.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {engineersError ? <p className="portal-import-confirm__warning">{engineersError}</p> : null}
+            {visitsPlan ? (
+              <div className="portal-import-visits__plan" aria-live="polite">
+                <p>{visitsLine}</p>
+                {visitsPlan.existing > 0 ? (
+                  <p className="portal-import-hint">{selectPlural(tp.visits.existing, visitsPlan.existing, locale)}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Card>
+
       {previewError ? (
         <div className="portal-alert portal-alert--error" role="alert">
           <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -223,9 +325,12 @@ export function ImportWizard() {
               </p>
             ) : summary.rows_importable > 0 ? (
               <p className="portal-import-confirm__statement">{importStatement(counts, tp, locale, ti.listSeparator)}</p>
+            ) : visitsNew > 0 ? (
+              <p className="portal-import-confirm__statement">{tp.visits.onlyVisits}</p>
             ) : (
               <p className="portal-import-confirm__statement">{tp.nothingToImport}</p>
             )}
+            {!updating && visitsLine ? <p className="portal-import-hint">{visitsLine}</p> : null}
             {summary.rows_conflict > 0 ? (
               <p className="portal-import-confirm__warning">{selectPlural(tp.unresolved, summary.rows_conflict, locale)}</p>
             ) : null}

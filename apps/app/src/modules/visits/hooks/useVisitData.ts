@@ -2,8 +2,8 @@ import { useEffect, useMemo } from 'react';
 import { cacheSet } from '../../../offline/cache';
 import type { OutboxResult } from '../../../offline/outbox';
 import { useOutbox } from '../../../offline/useOutbox';
-import { getLastVisit, getVisit, listAttachments, listTodayVisits } from '../api/visits.api';
-import type { LastVisit, Visit, VisitAttachment } from '../types';
+import { getLastVisit, getVisit, listAttachments, listTodayVisits, listUnscheduledVisits } from '../api/visits.api';
+import type { LastVisit, UnscheduledGroup, Visit, VisitAttachment } from '../types';
 import { useCachedResource, type CachedResource } from './useCachedResource';
 
 /**
@@ -77,4 +77,12 @@ export function useAttachments(visitId: number | null): CachedResource<VisitAtta
     }
   }, [latestPhoto, refresh]);
   return resource;
+}
+
+/**
+ * The engineer's visits awaiting a date, grouped by customer; kept on the
+ * phone, so the list (and its phone numbers) opens without signal.
+ */
+export function useUnscheduledVisits(): CachedResource<{ groups: UnscheduledGroup[]; total: number }> {
+  return useCachedResource('unscheduled', listUnscheduledVisits);
 }

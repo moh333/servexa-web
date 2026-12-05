@@ -19,11 +19,11 @@ import { WarrantySummaryBar } from '../components/WarrantySummaryBar';
 import { useWarranties } from '../hooks/useWarranties';
 import { useWarrantySummary } from '../hooks/useWarrantySummary';
 import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
+import { urgencyGroup } from '../lib/alertWindow';
 import '../warranties.css';
 import { AppHeader } from '../../../app/AppHeader';
 
 const SKELETON_KEYS = ['wsk-1', 'wsk-2', 'wsk-3', 'wsk-4'] as const;
-const EXPIRING_WINDOW_DAYS = 30;
 
 /**
  * ?contract=12&devices=3,8: the devices a warranty notification was about.
@@ -95,16 +95,16 @@ export function WarrantiesList() {
     }
     return segment === 'expired' && !d.active_contract && Boolean(d.warranty_ends_at);
   });
-  const withinWeekGroup = listQuery.devices.filter((d) => {
-    const days = d.warranty_days_remaining ?? 0;
-    return days >= 0 && days <= 7;
-  });
-  const withinMonthGroup = listQuery.devices.filter((d) => {
-    const days = d.warranty_days_remaining ?? 0;
-    return days > 7 && days <= 30;
-  });
+  // The tenant's alert window, as the server uses it for the expiring segment
+  const alertDays = listQuery.alertDays;
+  const withinWeekGroup = listQuery.devices.filter(
+    (d) => urgencyGroup(d.warranty_days_remaining ?? 0, alertDays) === 'within_week',
+  );
+  const withinMonthGroup = listQuery.devices.filter(
+    (d) => urgencyGroup(d.warranty_days_remaining ?? 0, alertDays) === 'within_window',
+  );
 
-  const formattedWindowDays = formatNumber(EXPIRING_WINDOW_DAYS, locale);
+  const formattedWindowDays = formatNumber(alertDays, locale);
 
   const emptyTitle = filter
     ? t.warranties.contractFilter.emptyTitle
@@ -124,6 +124,13 @@ export function WarrantiesList() {
         ? t.warranties.empty.expiredDescription
         : t.warranties.empty.activeDescription;
 
+  // Loaded, and nothing in any segment: one honest sentence, not four zeros
+  const summary = summaryQuery.summary;
+  const noDevices =
+    !filter &&
+    summary !== null &&
+    summary.expired + summary.expiring_30 + summary.active + (summary.without_contract ?? 0) === 0;
+
   const withinMonthGroupTitle = interpolate(t.warranties.groups.withinMonth, {
     n: formattedWindowDays,
   });
@@ -133,12 +140,24 @@ export function WarrantiesList() {
       <AppHeader title={t.warranties.title} />
 
       <main className="warranties-body">
+        {noDevices ? (
+          <Card className="warranties-empty">
+            <span className="warranties-empty__icon" aria-hidden="true">
+              <ShieldAlert size={24} strokeWidth={1.75} />
+            </span>
+            <h2 className="warranties-empty__title">{t.warranties.noDevices.title}</h2>
+            <p className="warranties-empty__description">{t.warranties.noDevices.description}</p>
+          </Card>
+        ) : null}
+
+        {noDevices ? null : (
         <WarrantySummaryBar
           selected={filter ? null : segment}
           summary={summaryQuery.summary}
-          loading={summaryQuery.loading}
+          alertDays={alertDays}
           onSelect={handleSelectSegment}
         />
+        )}
 
         {filter ? (
           <div className="warranties-filter" role="status">
@@ -156,7 +175,7 @@ export function WarrantiesList() {
           </div>
         ) : null}
 
-        {listQuery.loading ? (
+        {noDevices ? null : listQuery.loading ? (
           <div
             className="warranty-group__list"
             aria-busy="true"

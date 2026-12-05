@@ -59,6 +59,8 @@ export interface WarrantyPaginationMeta {
   per_page: number;
   total: number;
   locale?: 'ar' | 'en';
+  /** Days ahead a contract counts as expiring: the tenant's setting. */
+  contract_alert_days?: number;
 }
 
 export interface PaginatedWarrantyDevicesResponse {
@@ -70,6 +72,9 @@ export interface WarrantySummaryCounts {
   expired: number;
   expiring_30: number;
   active: number;
+  /** Never under a contract: with the three above, every device the caller's list covers. */
+  without_contract?: number;
+  devices_without_active_contract?: number;
 }
 
 export interface WarrantySummaryResponse {

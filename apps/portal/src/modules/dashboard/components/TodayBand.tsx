@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, MapPin, SkipForward } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Clock, MapPin, SkipForward } from 'lucide-react';
 import {
   Card,
   EngineerBadge,
@@ -13,6 +13,7 @@ import type { DashboardToday } from '../types';
 import { Figure } from './Figure';
 
 const STATE_ICONS = {
+  unscheduled: CalendarClock,
   scheduled: Clock,
   in_progress: MapPin,
   completed: CheckCircle2,

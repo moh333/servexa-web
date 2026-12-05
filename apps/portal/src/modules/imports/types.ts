@@ -50,6 +50,8 @@ export interface ImportRow {
   /** By position beside errors: the existing contract an error names, to link to. */
   error_contracts?: Array<{ id: number; reference: string } | null>;
   warnings: string[];
+  /** The month's periodic visit for this row's device, when visits were asked for. */
+  visit?: { action: 'new' | 'exists'; id: number | null; label: string } | null;
 }
 
 export interface ImportSummary {
@@ -69,6 +71,24 @@ export interface ImportSummary {
   customers_created?: number;
   devices_created?: number;
   contracts_created?: number;
+  visits_new?: number;
+  visits_existing?: number;
+  visits_created?: number;
+  visits_engineer?: { id: number; name: string } | null;
+}
+
+/** The month's visits in a preview: for whom, how many new, how many already there. */
+export interface ImportVisitsPlan {
+  engineer: { id: number; name: string };
+  month: string;
+  new: number;
+  existing: number;
+}
+
+/** The choice on the preview step; off unless the manager turns it on. */
+export interface VisitsChoice {
+  enabled: boolean;
+  engineer_id: number | null;
 }
 
 export interface ImportAnalysis {
@@ -77,6 +97,7 @@ export interface ImportAnalysis {
   period_month: string;
   expires_at: string;
   summary: ImportSummary;
+  visits: ImportVisitsPlan | null;
   unknown_columns: string[];
   rows: ImportRow[];
 }
@@ -88,8 +109,8 @@ export interface RowOverride {
 }
 
 export interface RevertBlocker {
-  reason: 'dependency' | 'visits' | 'edited';
-  entity: 'customer' | 'device' | 'contract';
+  reason: 'dependency' | 'visits' | 'edited' | 'started';
+  entity: 'customer' | 'device' | 'contract' | 'visit';
   id: number;
   label: string;
   import: { id: number; filename: string } | null;
@@ -108,7 +129,7 @@ export interface ImportRecord {
   reverted_by?: { id: number; name: string | null } | null;
   summary: ImportSummary;
   unknown_columns: string[];
-  created_ids: { customers: number[]; devices: number[]; contracts: number[] };
+  created_ids: { customers: number[]; devices: number[]; contracts: number[]; visits?: number[] };
   can_revert: boolean;
   revert_blockers?: RevertBlocker[];
   rows?: ImportRow[];

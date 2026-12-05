@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CalendarCheck, MapPin, Navigation, Phone, RefreshCw, WifiOff } from 'lucide-react';
+import { AlertTriangle, CalendarCheck, CalendarClock, ChevronLeft, ChevronRight, MapPin, Navigation, Phone, RefreshCw, WifiOff } from 'lucide-react';
 import {
   Button,
   PushOffBanner,
@@ -17,7 +17,7 @@ import {
 import { AppNav } from '../../../app/AppNav';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { VisitStateChip } from '../components/VisitStateChip';
-import { useTodayVisits } from '../hooks/useVisitData';
+import { useTodayVisits, useUnscheduledVisits } from '../hooks/useVisitData';
 import { addressParts, arrangeDay, isOverdue, mapsHref, telHref, type DayVisit } from '../lib/day';
 import '../visits.css';
 import { AppHeader } from '../../../app/AppHeader';
@@ -29,7 +29,12 @@ import { AppHeader } from '../../../app/AppHeader';
 export function Today() {
   const { locale, t } = useLocale();
   const tt = t.field.today;
-  const { data, loading, error, savedAt, refresh } = useTodayVisits();
+  const { data, loading, error, savedAt, refresh: refreshToday } = useTodayVisits();
+  const awaiting = useUnscheduledVisits();
+  const refresh = () => {
+    refreshToday();
+    awaiting.refresh();
+  };
   // A visit assigned while the list is open appears without a pull-to-refresh
   useForegroundPush((push) => {
     const refreshes = push.type.startsWith('visit') || push.type === 'summary';
@@ -62,6 +67,8 @@ export function Today() {
         </div>
 
         <PushOffBanner />
+
+        <AwaitingEntry total={awaiting.data?.total ?? 0} />
 
         {data && day.total > 0 ? (
           <p className="field-day-summary">
@@ -216,6 +223,26 @@ function VisitRow({ item }: { item: DayVisit }) {
           <VisitStateChip status={item.status} overdue={isOverdue(visit.scheduled_at)} pending={item.pending} />
         </span>
       </span>
+    </Link>
+  );
+}
+
+/** The month's visits still without a date, with their count: there only while there are some. */
+function AwaitingEntry({ total }: { total: number }) {
+  const { dir, locale, t } = useLocale();
+  if (total < 1) {
+    return null;
+  }
+  const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
+
+  return (
+    <Link to="/visits/unscheduled" className="field-awaiting-entry">
+      <CalendarClock size={22} strokeWidth={1.75} aria-hidden="true" />
+      <span className="field-awaiting-entry__text">
+        <span className="field-awaiting-entry__title">{selectPlural(t.field.awaiting.homeEntry, total, locale)}</span>
+        <span className="field-awaiting-entry__hint">{t.field.awaiting.homeEntryHint}</span>
+      </span>
+      <Chevron size={20} strokeWidth={1.75} aria-hidden="true" />
     </Link>
   );
 }

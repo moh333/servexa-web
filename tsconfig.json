@@ -1,0 +1,9 @@
+{
+  // The whole workspace for `tsc -b`: run `npm run typecheck`, never a bare `tsc`
+  "files": [],
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./apps/app" },
+    { "path": "./apps/portal" }
+  ]
+}

@@ -11,7 +11,7 @@ import {
   Profile,
   Settings,
 } from '../modules/more';
-import { MyVisits, ScheduleVisit, Today, VisitScreen } from '../modules/visits';
+import { MyVisits, ScheduleVisit, Today, UnscheduledVisits, VisitScreen } from '../modules/visits';
 import { NotificationSettings, Notifications } from '../modules/notifications';
 import { WarrantiesList } from '../modules/warranties';
 import { SplashScreen } from '@servexa/shared';
@@ -43,6 +43,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 const protectedRoutes: ReadonlyArray<{ path: string; element: ReactNode }> = [
   // Home is today's visits
   { path: '/', element: <Today /> },
+  // The month's work without dates: from home, and from the notification that assigned it
+  { path: '/visits/unscheduled', element: <UnscheduledVisits /> },
   { path: '/visits/:id', element: <VisitScreen /> },
   { path: '/devices', element: <DevicesList /> },
   { path: '/devices/:id', element: <DeviceDetail /> },

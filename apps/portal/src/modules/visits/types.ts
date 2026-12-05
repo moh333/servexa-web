@@ -8,6 +8,7 @@ export interface PaginationMeta {
 }
 
 export type VisitStatusValue =
+  | 'unscheduled'
   | 'scheduled'
   | 'in_progress'
   | 'completed'
@@ -63,7 +64,9 @@ export interface Visit {
   type: VisitTypeValue;
   type_label: string;
   title: string | null;
-  scheduled_at: string;
+  /** Null while the visit awaits scheduling. */
+  scheduled_at: string | null;
+  due_month?: string | null;
   arrived_at: string | null;
   completed_at: string | null;
   duration_minutes: number | null;

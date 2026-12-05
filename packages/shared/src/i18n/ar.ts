@@ -89,6 +89,8 @@ export const ar = {
   },
 
   contracts: {
+    referenceDecoded: '{type} · الأسبوع {week}، اليوم {day} من {year} · منطقة {area} · تسلسل {sequence} · الزيارة رقم {visit}',
+    referenceDecodedLabel: 'قراءة المرجع',
     title: 'عقود الصيانة',
     addContract: 'إضافة عقد',
     editContract: 'تعديل بيانات العقد',
@@ -298,6 +300,7 @@ export const ar = {
       warranty_followup: 'متابعة ضمان',
     },
     statuses: {
+      unscheduled: 'بانتظار الجدولة',
       scheduled: 'مجدولة',
       in_progress: 'قيد التنفيذ',
       completed: 'مكتملة',
@@ -328,6 +331,10 @@ export const ar = {
   },
 
   warranties: {
+    noDevices: {
+      title: 'لا توجد أجهزة مرتبطة بزياراتك بعد',
+      description: 'ستظهر هنا حالة ضمان كل جهاز وعقده فور تسجيله.',
+    },
     title: 'متابعة الضمانات',
     segments: {
       expired: 'منتهية',
@@ -496,6 +503,62 @@ export const ar = {
   field: {
     listSeparator: '، ',
     offline: 'بدون اتصال · سيُرسل عملك عند عودة الشبكة',
+    awaiting: {
+      title: 'زيارات بانتظار الجدولة',
+      intro: 'زيارات الصيانة الدورية المسندة إليك. اتصل بكل عميل، واتفق على موعد، ثم جدول أجهزته معًا.',
+      homeEntry: {
+        one: 'زيارة واحدة بانتظار الجدولة',
+        two: 'زيارتان بانتظار الجدولة',
+        few: '{n} زيارات بانتظار الجدولة',
+        many: '{n} زيارة بانتظار الجدولة',
+        other: '{n} زيارة بانتظار الجدولة',
+      },
+      homeEntryHint: 'اتفق على المواعيد مع العملاء',
+      devices: {
+        one: 'جهاز واحد',
+        two: 'جهازان',
+        few: '{n} أجهزة',
+        many: '{n} جهازًا',
+        other: '{n} جهاز',
+      },
+      dueMonth: 'مستحقة في {month}',
+      serial: 'رقم الجهاز',
+      contract: 'العقد',
+      noContract: 'بدون عقد',
+      call: 'اتصال',
+      noPhone: 'لا يوجد رقم هاتف مسجل',
+      unknownCustomer: 'عميل غير معروف',
+      schedule: 'جدولة',
+      sheetTitle: 'جدولة زيارات {customer}',
+      when: 'موعد أول زيارة',
+      date: 'التاريخ',
+      time: 'الوقت',
+      whenRequired: 'اختر موعد الزيارة الأولى.',
+      include: 'الأجهزة المشمولة',
+      pickOne: 'اختر جهازًا واحدًا على الأقل.',
+      interval: 'الفاصل بين الزيارات',
+      intervalNone: 'في نفس الوقت',
+      intervalMinutes: '{n} دقيقة',
+      intervalHours: '{n} ساعة',
+      plan: 'ستبدأ في {first} وتنتهي آخرها في {last}.',
+      confirm: 'تأكيد الجدولة',
+      saving: 'جارٍ الجدولة…',
+      scheduledDone: 'تمت جدولة {devices} لدى {customer}. تجدها في زيارات يومها.',
+      emptyTitle: 'لا توجد زيارات بانتظار الجدولة',
+      emptyDescription: 'عندما تُسند إليك زيارات دورية بلا موعد ستظهر هنا لتتفق على مواعيدها مع العملاء.',
+      loadFailed: 'تعذر تحميل الزيارات بانتظار الجدولة.',
+      needsConnection: 'الجدولة تحتاج اتصالًا بالشبكة.',
+    },
+    reschedule: {
+      change: 'تغيير الموعد',
+      title: 'تغيير موعد الزيارة',
+      confirm: 'حفظ الموعد',
+      saving: 'جارٍ الحفظ…',
+      unschedule: 'إلغاء الموعد',
+      unscheduleHint: 'تعود الزيارة إلى «بانتظار الجدولة» لتتفق على موعد آخر.',
+      done: 'تم تغيير الموعد.',
+      unscheduled: 'أُلغي الموعد؛ الزيارة بانتظار الجدولة.',
+    },
     today: {
       title: 'زيارات اليوم',
       visits: {
@@ -518,6 +581,7 @@ export const ar = {
       refresh: 'تحديث',
     },
     state: {
+      unscheduled: 'بانتظار الجدولة',
       scheduled: 'مجدولة',
       in_progress: 'في الموقع',
       completed: 'مكتملة',
@@ -1174,6 +1238,7 @@ export const ar = {
         to: 'إلى تاريخ',
       },
       statuses: {
+        unscheduled: 'بانتظار الجدولة',
         scheduled: 'مجدولة',
         in_progress: 'قيد التنفيذ',
         completed: 'مكتملة',
@@ -1485,6 +1550,35 @@ export const ar = {
         title: 'راجع ما سيحدث',
         file: '{name} · شهر {month}',
         unknownColumns: 'تم تجاهل هذه الأعمدة لأننا لا نعرفها:',
+        visits: {
+          toggle: 'أنشئ زيارات دورية لهذا الشهر',
+          hint: 'زيارة صيانة دورية لكل جهاز في الملف، بانتظار الجدولة، يتفق المهندس على موعدها مع العميل.',
+          engineer: 'المهندس',
+          chooseEngineer: 'اختر المهندس',
+          engineersFailed: 'تعذر تحميل قائمة المهندسين.',
+          planned: {
+            one: 'ستُنشأ زيارة دورية واحدة لـ {engineer} لشهر {month}.',
+            two: 'ستُنشأ زيارتان دوريتان لـ {engineer} لشهر {month}.',
+            few: 'ستُنشأ {n} زيارات دورية لـ {engineer} لشهر {month}.',
+            many: 'ستُنشأ {n} زيارة دورية لـ {engineer} لشهر {month}.',
+            other: 'ستُنشأ {n} زيارة دورية لـ {engineer} لشهر {month}.',
+          },
+          existing: {
+            one: 'لجهاز واحد زيارة هذا الشهر بالفعل، فلن تتكرر.',
+            two: 'لجهازين زيارة هذا الشهر بالفعل، فلن تتكرر.',
+            few: 'لـ {n} أجهزة زيارة هذا الشهر بالفعل، فلن تتكرر.',
+            many: 'لـ {n} جهازًا زيارة هذا الشهر بالفعل، فلن تتكرر.',
+            other: 'لـ {n} جهاز زيارة هذا الشهر بالفعل، فلن تتكرر.',
+          },
+          created: {
+            one: 'أُنشئت زيارة دورية واحدة لـ {engineer}.',
+            two: 'أُنشئت زيارتان دوريتان لـ {engineer}.',
+            few: 'أُنشئت {n} زيارات دورية لـ {engineer}.',
+            many: 'أُنشئت {n} زيارة دورية لـ {engineer}.',
+            other: 'أُنشئت {n} زيارة دورية لـ {engineer}.',
+          },
+          onlyVisits: 'لن يتغير أي عقد؛ سيُنشئ الاستيراد زيارات الشهر فقط.',
+        },
         summary: {
           rows: 'صفوف الملف',
           importable: 'ستُستورد',

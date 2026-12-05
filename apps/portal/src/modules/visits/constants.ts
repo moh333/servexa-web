@@ -1,6 +1,7 @@
 import type { VisitStatusValue, VisitTypeValue } from './types';
 
 export const VISIT_STATUSES: readonly VisitStatusValue[] = [
+  'unscheduled',
   'scheduled',
   'in_progress',
   'completed',

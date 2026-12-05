@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   AlertTriangle,
+  CalendarClock,
+  CalendarX,
   CheckCircle2,
   CloudUpload,
   MapPinCheck,
@@ -10,12 +12,16 @@ import {
   WifiOff,
 } from 'lucide-react';
 import {
+  BottomSheet,
   Button,
+  DateTimePicker,
   Spinner,
+  apiError,
   formatDateTime,
   formatNumber,
   formatTime,
   interpolate,
+  localDateTimeToIso,
   useAuthContext,
   useForegroundPush,
   useLocale,
@@ -29,6 +35,7 @@ import { ReportValue, VisitFacts } from '../components/VisitFacts';
 import { VisitStateChip } from '../components/VisitStateChip';
 import { useReportDraft } from '../hooks/useReportDraft';
 import { useVisitRecord } from '../hooks/useVisitData';
+import { scheduleVisits, unscheduleVisit } from '../api/visits.api';
 import { isOverdue, withQueued } from '../lib/day';
 import type { Visit, VisitReport } from '../types';
 import '../visits.css';
@@ -75,7 +82,7 @@ export function VisitScreen() {
       <main className="field-body">
         {visit ? (
           <p className="field-intro__text">
-            {formatDateTime(visit.scheduled_at, locale)} · {visit.type_label}
+            {visit.scheduled_at ? formatDateTime(visit.scheduled_at, locale) : t.field.state.unscheduled} · {visit.type_label}
           </p>
         ) : null}
 
@@ -103,7 +110,14 @@ export function VisitScreen() {
               ) : null}
             </div>
 
-            {day.status === 'scheduled' ? (
+            {/* Choosing when: his own visit, booked but not started, or still without a date */}
+            {assignedToMe && !arrival && (day.status === 'scheduled' || day.status === 'unscheduled') ? (
+              <DateActions visit={visit} onChanged={refresh} />
+            ) : null}
+
+            {day.status === 'unscheduled' ? (
+              <VisitFacts visit={visit} />
+            ) : day.status === 'scheduled' ? (
               <BeforeArrival visit={visit} arrival={arrival} canArrive={assignedToMe} />
             ) : day.status === 'in_progress' ? (
               <OnSite
@@ -123,6 +137,117 @@ export function VisitScreen() {
       <PushPrompt trigger={justCompleted} />
       <AppNav active="home" />
     </div>
+  );
+}
+
+/**
+ * Setting, changing or removing the date of his own visit. Online only:
+ * the date is agreed with the customer, and a clash must show at once.
+ */
+function DateActions({ visit, onChanged }: { visit: Visit; onChanged: () => void }) {
+  const { locale, t } = useLocale();
+  const tr = t.field.reschedule;
+  const ta = t.field.awaiting;
+  const [open, setOpen] = useState<boolean>(false);
+  const [when, setWhen] = useState<string>('');
+  const [busy, setBusy] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const booked = visit.status === 'scheduled';
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!when) {
+      setError(ta.whenRequired);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await scheduleVisits([visit.id], localDateTimeToIso(when), 0);
+      setOpen(false);
+      setDone(tr.done);
+      onChanged();
+    } catch (err: unknown) {
+      setError(apiError(err, navigator.onLine ? undefined : ta.needsConnection).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unschedule = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await unscheduleVisit(visit.id);
+      setOpen(false);
+      setDone(tr.unscheduled);
+      onChanged();
+    } catch (err: unknown) {
+      setError(apiError(err, navigator.onLine ? undefined : ta.needsConnection).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      {done ? (
+        <p className="field-alert field-alert--success" role="status">
+          <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span className="field-alert__text">{done}</span>
+        </p>
+      ) : null}
+      <Button
+        variant="secondary"
+        fullWidth
+        icon={<CalendarClock size={18} strokeWidth={1.75} />}
+        onClick={() => {
+          setDone(null);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        {booked ? tr.change : ta.schedule}
+      </Button>
+
+      <BottomSheet
+        open={open}
+        title={booked ? tr.title : ta.schedule}
+        closeLabel={t.field.visit.back}
+        onClose={() => setOpen(false)}
+        footer={
+          <Button type="submit" form={`date-${visit.id}`} variant="primary" fullWidth loading={busy}>
+            {busy ? tr.saving : tr.confirm}
+          </Button>
+        }
+      >
+        <form id={`date-${visit.id}`} className="field-schedule-sheet" onSubmit={(event) => void save(event)} noValidate>
+          {booked && visit.scheduled_at ? (
+            <p className="field-schedule-sheet__plan">{formatDateTime(visit.scheduled_at, locale)}</p>
+          ) : null}
+          <DateTimePicker
+            label={ta.when}
+            value={when}
+            onChange={setWhen}
+            dateLabel={ta.date}
+            timeLabel={ta.time}
+            error={error ?? undefined}
+            required
+            disabled={busy}
+            minuteStep={15}
+          />
+          {booked ? (
+            <div className="field-schedule-sheet__devices">
+              <Button variant="ghost" icon={<CalendarX size={18} strokeWidth={1.75} />} onClick={() => void unschedule()} disabled={busy}>
+                {tr.unschedule}
+              </Button>
+              <p className="field-schedule-sheet__plan">{tr.unscheduleHint}</p>
+            </div>
+          ) : null}
+        </form>
+      </BottomSheet>
+    </>
   );
 }
 

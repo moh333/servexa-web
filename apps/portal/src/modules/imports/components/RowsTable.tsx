@@ -289,6 +289,9 @@ export function RowsTable({ rows, resolve }: RowsTableProps) {
       render: (row) => (
         <div className="portal-import-outcome">
           <span className={`portal-import-status portal-import-status--${row.status}`}>{tp.status[row.status]}</span>
+          {row.visit ? (
+            <span className={`portal-import-visit portal-import-visit--${row.visit.action}`}>{row.visit.label}</span>
+          ) : null}
           {row.errors.length > 0 ? (
             <ul className="portal-import-messages portal-import-messages--error">
               {row.errors.map((message, index) => {

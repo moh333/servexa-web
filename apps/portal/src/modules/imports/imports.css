@@ -813,3 +813,92 @@
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
+
+/* The month's visits: one row's outcome */
+.portal-import-visit {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.portal-import-visit--new {
+  color: var(--accent-teal-fg);
+}
+
+.portal-import-visit--exists {
+  color: var(--color-text-muted);
+}
+
+/* The option on the preview step */
+.portal-import-visits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.portal-import-visits__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.portal-import-visits__toggle > input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.portal-import-visits__toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.portal-import-visits__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.portal-import-visits__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-5);
+  padding-inline-start: calc(18px + var(--space-3));
+}
+
+.portal-import-visits__engineer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.portal-import-visits__engineer select {
+  min-inline-size: 14rem;
+  min-block-size: 40px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-regular);
+}
+
+.portal-import-visits__engineer select[aria-invalid="true"] {
+  border-color: var(--color-danger-border);
+}
+
+.portal-import-visits__plan {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

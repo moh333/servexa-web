@@ -1,3 +1,4 @@
+import type { ReferenceParts } from '@servexa/shared';
 import type { CoverageType } from '@servexa/shared';
 export interface PaginationMeta {
   current_page: number;
@@ -22,6 +23,8 @@ export interface Contract {
   customer_id: number;
   customer: ContractCustomerSummary | null;
   reference: string;
+  /** The reference read as its parts; null when it does not follow the format. */
+  reference_parts?: ReferenceParts | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;

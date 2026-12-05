@@ -4,6 +4,7 @@ export type DeviceStatusValue =
   | 'active'
   | 'under_maintenance'
   | 'retired'
+  | 'unscheduled'
   | 'scheduled'
   | 'in_progress'
   | 'completed'
@@ -28,7 +29,8 @@ export function StatusBadge({
       ? 'active'
       : status === 'under_maintenance' ||
           status === 'in_progress' ||
-          status === 'scheduled'
+          status === 'scheduled' ||
+          status === 'unscheduled'
         ? 'maintenance'
         : 'retired';
 

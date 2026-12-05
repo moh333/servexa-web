@@ -6,6 +6,8 @@ import {
   Spinner,
   StatusBadge,
   WarrantyBadge,
+  describeReference,
+  formatNumber,
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
@@ -21,7 +23,7 @@ import { AppHeader } from '../../../app/AppHeader';
 export function ContractDetail() {
   const { id } = useParams<{ id: string }>();
   const contractId = id ? Number(id) : null;
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const tc = t.contracts;
   const { contract, devices, loading, error, reload } = useContract(contractId);
 
@@ -65,6 +67,11 @@ export function ContractDetail() {
                 />
               </div>
               <h2 className="device-detail-header__name">{contract.reference}</h2>
+              {contract.reference_parts ? (
+                <p className="device-detail-header__sub" title={tc.referenceDecodedLabel}>
+                  {describeReference(contract.reference_parts, tc.referenceDecoded, (n) => formatNumber(n, locale))}
+                </p>
+              ) : null}
             </div>
 
             <div className="device-detail-list">

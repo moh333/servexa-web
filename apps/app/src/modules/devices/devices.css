@@ -318,6 +318,11 @@
   color: var(--color-text);
 }
 
+.device-detail-header__sub {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 .device-detail-list {
   display: flex;
   flex-direction: column;

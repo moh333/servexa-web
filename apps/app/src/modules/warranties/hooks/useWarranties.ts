@@ -3,9 +3,12 @@ import { useLocale } from '@servexa/shared';
 import { apiError } from '@servexa/shared';
 import { listWarrantyDevices } from '../api/warranties.api';
 import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
+import { rememberAlertDays, rememberedAlertDays } from '../lib/alertWindow';
 
 export interface UseWarrantiesResult {
   devices: WarrantyDevice[];
+  /** The tenant's contract_alert_days, as the last answer gave it. */
+  alertDays: number;
   loading: boolean;
   loadingMore: boolean;
   error: string | null;
@@ -20,6 +23,7 @@ export function useWarranties(
 ): UseWarrantiesResult {
   const { locale, t } = useLocale();
   const [devices, setDevices] = useState<WarrantyDevice[]>([]);
+  const [alertDays, setAlertDays] = useState<number>(() => rememberedAlertDays());
   const [page, setPage] = useState<number>(1);
   const [lastPage, setLastPage] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
@@ -34,6 +38,10 @@ export function useWarranties(
       .then((res) => {
         if (active) {
           setDevices(res.data);
+          const days = rememberAlertDays(res.meta.contract_alert_days);
+          if (days !== null) {
+            setAlertDays(days);
+          }
           setPage(res.meta.current_page);
           setLastPage(res.meta.last_page);
           setError(null);
@@ -97,6 +105,7 @@ export function useWarranties(
 
   return {
     devices,
+    alertDays,
     loading,
     loadingMore,
     error,

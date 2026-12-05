@@ -25,6 +25,7 @@ import {
   PageHeader,
   Spinner,
   StatusBadge,
+  describeReference,
   formatDate,
   formatNumber,
   interpolate,
@@ -201,6 +202,13 @@ export function ContractDetail() {
           </Link>
         }
         title={<span className="portal-cell-ltr">{contract.reference}</span>}
+        subtitle={
+          contract.reference_parts ? (
+            <span title={t.contracts.referenceDecodedLabel}>
+              {describeReference(contract.reference_parts, t.contracts.referenceDecoded, (n) => formatNumber(n, locale))}
+            </span>
+          ) : undefined
+        }
         meta={
           <StatusBadge
             status={contract.status}

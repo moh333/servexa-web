@@ -4,7 +4,13 @@ import type {
   ImportRecord,
   PaginatedImports,
   RowOverride,
+  VisitsChoice,
 } from '../types';
+
+/** Sent only when on: the month's visits, for one engineer. */
+function visitsPayload(visits: VisitsChoice | null): { visits?: VisitsChoice } {
+  return visits?.enabled && visits.engineer_id ? { visits } : {};
+}
 
 /** Reads and resolves the sheet. Nothing is written. */
 export async function analyzeImport(file: File, periodMonth: string): Promise<ImportAnalysis> {
@@ -21,10 +27,12 @@ export async function analyzeImport(file: File, periodMonth: string): Promise<Im
 export async function previewImport(
   analysisId: string,
   overrides: RowOverride[],
+  visits: VisitsChoice | null = null,
 ): Promise<ImportAnalysis> {
   const response = await client.post<{ data: ImportAnalysis }>('/imports/preview', {
     analysis_id: analysisId,
     overrides,
+    ...visitsPayload(visits),
   });
   return response.data.data;
 }
@@ -32,10 +40,12 @@ export async function previewImport(
 export async function commitImport(
   analysisId: string,
   overrides: RowOverride[],
+  visits: VisitsChoice | null = null,
 ): Promise<ImportRecord> {
   const response = await client.post<{ data: ImportRecord }>('/imports/commit', {
     analysis_id: analysisId,
     overrides,
+    ...visitsPayload(visits),
   });
   return response.data.data;
 }

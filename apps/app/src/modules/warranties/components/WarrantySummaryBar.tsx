@@ -3,26 +3,26 @@ import { formatNumber, interpolate } from '@servexa/shared';
 import type { WarrantySegment, WarrantySummaryCounts } from '../types';
 import '../warranties.css';
 
-const EXPIRING_WINDOW_DAYS = 30;
-
 export interface WarrantySummaryBarProps {
   /** None while the list is narrowed to one contract instead of a segment. */
   selected: WarrantySegment | null;
   summary: WarrantySummaryCounts | null;
-  loading?: boolean;
+  /** The tenant's contract_alert_days: the window the expiring count covers. */
+  alertDays: number;
   onSelect: (segment: WarrantySegment) => void;
 }
 
 export function WarrantySummaryBar({
   selected,
   summary,
-  loading = false,
+  alertDays,
   onSelect,
 }: WarrantySummaryBarProps) {
   const { locale, t } = useLocale();
 
   const formatCount = (n: number | undefined): string => {
-    if (loading && summary === null) {
+    // Not loaded, or failed: a dash, never a zero that reads as a count
+    if (summary === null) {
       return '—';
     }
     return formatNumber(n ?? 0, locale);
@@ -41,7 +41,7 @@ export function WarrantySummaryBar({
     {
       key: 'expiring',
       label: interpolate(t.warranties.segments.expiring, {
-        n: formatNumber(EXPIRING_WINDOW_DAYS, locale),
+        n: formatNumber(alertDays, locale),
       }),
       count: formatCount(summary?.expiring_30),
     },

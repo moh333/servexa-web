@@ -121,9 +121,15 @@ export function MyVisits() {
               <li key={visit.id}>
                 <Link to={`/visits/${visit.id}`} className="field-row">
                   <span className="field-row__time">
-                    {formatDate(visit.scheduled_at, locale)}
-                    <br />
-                    {formatTime(visit.scheduled_at, locale)}
+                    {visit.scheduled_at ? (
+                      <>
+                        {formatDate(visit.scheduled_at, locale)}
+                        <br />
+                        {formatTime(visit.scheduled_at, locale)}
+                      </>
+                    ) : (
+                      t.field.state.unscheduled
+                    )}
                   </span>
                   <span className="field-row__body">
                     <span className="field-row__customer">{visit.customer?.name}</span>

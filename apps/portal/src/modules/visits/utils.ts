@@ -54,7 +54,7 @@ export function shiftDateKey(key: string, days: number): string {
 
 /** Edit and reassign make sense until the visit is finished. */
 export function isVisitOpen(status: VisitStatusValue | string): boolean {
-  return status === 'scheduled' || status === 'in_progress';
+  return status === 'unscheduled' || status === 'scheduled' || status === 'in_progress';
 }
 
 /** Statuses the API lets a visit move to "skipped" from. */

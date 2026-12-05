@@ -3,6 +3,7 @@ import type {
   LastVisit,
   PaginatedVisitsResponse,
   TodayVisitsResponse,
+  UnscheduledGroup,
   Visit,
   VisitAttachment,
   VisitPayload,
@@ -39,6 +40,31 @@ export async function listTodayVisits(): Promise<Visit[]> {
 
 export async function getVisit(id: number): Promise<Visit> {
   const response = await client.get<VisitResponse>(`/visits/${id}`);
+  return response.data.data;
+}
+
+/** The engineer's own visits awaiting a date, grouped by customer. */
+export async function listUnscheduledVisits(): Promise<{ groups: UnscheduledGroup[]; total: number }> {
+  const response = await client.get<{ data: UnscheduledGroup[]; meta: { total: number } }>('/visits/unscheduled');
+  return { groups: response.data.data, total: response.data.meta.total };
+}
+
+/**
+ * Dates visits already assigned to him: the first at scheduledAt, each next
+ * one intervalMinutes later, in the order given. All or none.
+ */
+export async function scheduleVisits(visitIds: number[], scheduledAt: string, intervalMinutes: number): Promise<Visit[]> {
+  const response = await client.post<{ data: Visit[] }>('/visits/schedule', {
+    visit_ids: visitIds,
+    scheduled_at: scheduledAt,
+    interval_minutes: intervalMinutes,
+  });
+  return response.data.data;
+}
+
+/** A booked visit back to awaiting a date, while nothing has happened on it. */
+export async function unscheduleVisit(id: number): Promise<Visit> {
+  const response = await client.post<VisitResponse>(`/visits/${id}/transition`, { status: 'unscheduled' });
   return response.data.data;
 }
 

@@ -47,7 +47,7 @@ export function withQueued(visit: Visit, queued: QueuedState | undefined): DayVi
 }
 
 const byTime = (a: DayVisit, b: DayVisit) =>
-  a.visit.scheduled_at.localeCompare(b.visit.scheduled_at) || a.visit.id - b.visit.id;
+  (a.visit.scheduled_at ?? '').localeCompare(b.visit.scheduled_at ?? '') || a.visit.id - b.visit.id;
 
 export function arrangeDay(visits: readonly Visit[], queued: ReadonlyMap<number, QueuedState>): ArrangedDay {
   const day = visits.map((visit) => withQueued(visit, queued.get(visit.id))).sort(byTime);
@@ -65,8 +65,9 @@ export function arrangeDay(visits: readonly Visit[], queued: ReadonlyMap<number,
 }
 
 /** Scheduled time has passed. */
-export function isOverdue(scheduledAt: string, now: Date = new Date()): boolean {
-  return new Date(scheduledAt).getTime() < now.getTime();
+export function isOverdue(scheduledAt: string | null, now: Date = new Date()): boolean {
+  // Without a date it cannot be late: it is awaiting scheduling
+  return scheduledAt !== null && new Date(scheduledAt).getTime() < now.getTime();
 }
 
 /** A tel: link the dialler accepts: digits and a leading +. */

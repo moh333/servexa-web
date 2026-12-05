@@ -217,10 +217,10 @@ export function VisitsList() {
       render: (row) => (
         <Link to={`/visits/${row.id}`} className="portal-visit-when">
           <span className="portal-visit-when__date">
-            {formatDate(row.scheduled_at, locale)}
+            {row.scheduled_at ? formatDate(row.scheduled_at, locale) : t.visits.statuses.unscheduled}
           </span>
           <span className="portal-visit-when__time">
-            {formatTime(row.scheduled_at, locale)}
+            {row.scheduled_at ? formatTime(row.scheduled_at, locale) : (row.due_month ?? '')}
           </span>
         </Link>
       ),

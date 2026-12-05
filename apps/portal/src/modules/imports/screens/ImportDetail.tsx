@@ -21,6 +21,7 @@ import {
   formatDateTime,
   formatNumber,
   interpolate,
+  selectPlural,
   useLocale,
   type ParsedApiError,
 } from '@servexa/shared';
@@ -208,6 +209,13 @@ export function ImportDetail() {
             </div>
           ))}
         </div>
+        {(record.summary.visits_created ?? 0) > 0 ? (
+          <p className="portal-import-visits__plan">
+            {interpolate(selectPlural(ti.preview.visits.created, record.summary.visits_created ?? 0, locale), {
+              engineer: record.summary.visits_engineer?.name ?? '—',
+            })}
+          </p>
+        ) : null}
         {notImported > 0 ? (
           <p className="portal-import-hint">
             {tr.skippedRows}: {formatNumber(notImported, locale)}

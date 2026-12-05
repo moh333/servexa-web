@@ -91,6 +91,8 @@ export const en: Dictionary = {
   },
 
   contracts: {
+    referenceDecoded: '{type} · week {week}, day {day} of {year} · area {area} · sequence {sequence} · visit {visit}',
+    referenceDecodedLabel: 'Reference decoded',
     title: 'Maintenance Contracts',
     addContract: 'Add Contract',
     editContract: 'Edit Contract',
@@ -300,6 +302,7 @@ export const en: Dictionary = {
       warranty_followup: 'Warranty Follow-up',
     },
     statuses: {
+      unscheduled: 'Awaiting scheduling',
       scheduled: 'Scheduled',
       in_progress: 'In Progress',
       completed: 'Completed',
@@ -330,6 +333,10 @@ export const en: Dictionary = {
   },
 
   warranties: {
+    noDevices: {
+      title: 'No devices linked to your visits yet',
+      description: 'Each device\'s warranty and contract status appears here once it is recorded.',
+    },
     title: 'Warranty Renewals',
     segments: {
       expired: 'Expired',
@@ -498,6 +505,62 @@ export const en: Dictionary = {
   field: {
     listSeparator: ', ',
     offline: 'Offline · your work will be sent when the connection returns',
+    awaiting: {
+      title: 'Visits awaiting scheduling',
+      intro: 'Periodic maintenance assigned to you. Call each customer, agree a date, then schedule their devices together.',
+      homeEntry: {
+        one: '1 visit awaiting scheduling',
+        two: '2 visits awaiting scheduling',
+        few: '{n} visits awaiting scheduling',
+        many: '{n} visits awaiting scheduling',
+        other: '{n} visits awaiting scheduling',
+      },
+      homeEntryHint: 'Agree the dates with the customers',
+      devices: {
+        one: '1 device',
+        two: '2 devices',
+        few: '{n} devices',
+        many: '{n} devices',
+        other: '{n} devices',
+      },
+      dueMonth: 'Due in {month}',
+      serial: 'Serial',
+      contract: 'Contract',
+      noContract: 'No contract',
+      call: 'Call',
+      noPhone: 'No phone number on record',
+      unknownCustomer: 'Unknown customer',
+      schedule: 'Schedule',
+      sheetTitle: 'Schedule visits at {customer}',
+      when: 'First visit',
+      date: 'Date',
+      time: 'Time',
+      whenRequired: 'Choose when the first visit is.',
+      include: 'Devices included',
+      pickOne: 'Choose at least one device.',
+      interval: 'Time between visits',
+      intervalNone: 'At the same time',
+      intervalMinutes: '{n} minutes',
+      intervalHours: '{n} hours',
+      plan: 'Starts at {first}; the last one is at {last}.',
+      confirm: 'Confirm schedule',
+      saving: 'Scheduling…',
+      scheduledDone: 'Scheduled {devices} at {customer}. They appear on that day\'s visits.',
+      emptyTitle: 'No visits awaiting scheduling',
+      emptyDescription: 'Periodic visits assigned to you without a date appear here, for you to arrange with the customers.',
+      loadFailed: 'Could not load the visits awaiting scheduling.',
+      needsConnection: 'Scheduling needs a network connection.',
+    },
+    reschedule: {
+      change: 'Change date',
+      title: 'Change the visit date',
+      confirm: 'Save date',
+      saving: 'Saving…',
+      unschedule: 'Remove date',
+      unscheduleHint: 'The visit goes back to awaiting scheduling, to arrange another date.',
+      done: 'Date changed.',
+      unscheduled: 'Date removed; the visit is awaiting scheduling.',
+    },
     today: {
       title: "Today's visits",
       visits: {
@@ -520,6 +583,7 @@ export const en: Dictionary = {
       refresh: 'Refresh',
     },
     state: {
+      unscheduled: 'Awaiting scheduling',
       scheduled: 'Scheduled',
       in_progress: 'On site',
       completed: 'Completed',
@@ -1176,6 +1240,7 @@ export const en: Dictionary = {
         to: 'To date',
       },
       statuses: {
+        unscheduled: 'Awaiting scheduling',
         scheduled: 'Scheduled',
         in_progress: 'In Progress',
         completed: 'Completed',
@@ -1487,6 +1552,35 @@ export const en: Dictionary = {
         title: 'Review what will happen',
         file: '{name} · {month}',
         unknownColumns: 'These columns were ignored because we do not recognise them:',
+        visits: {
+          toggle: 'Create this month\'s periodic visits',
+          hint: 'One periodic maintenance visit per device in the sheet, awaiting scheduling: the engineer agrees its date with the customer.',
+          engineer: 'Engineer',
+          chooseEngineer: 'Choose the engineer',
+          engineersFailed: 'Could not load the engineers.',
+          planned: {
+            one: '1 periodic visit will be created for {engineer}, for {month}.',
+            two: '2 periodic visits will be created for {engineer}, for {month}.',
+            few: '{n} periodic visits will be created for {engineer}, for {month}.',
+            many: '{n} periodic visits will be created for {engineer}, for {month}.',
+            other: '{n} periodic visits will be created for {engineer}, for {month}.',
+          },
+          existing: {
+            one: '1 device already has this month\'s visit; it is not repeated.',
+            two: '2 devices already have this month\'s visit; they are not repeated.',
+            few: '{n} devices already have this month\'s visit; they are not repeated.',
+            many: '{n} devices already have this month\'s visit; they are not repeated.',
+            other: '{n} devices already have this month\'s visit; they are not repeated.',
+          },
+          created: {
+            one: '1 periodic visit created for {engineer}.',
+            two: '2 periodic visits created for {engineer}.',
+            few: '{n} periodic visits created for {engineer}.',
+            many: '{n} periodic visits created for {engineer}.',
+            other: '{n} periodic visits created for {engineer}.',
+          },
+          onlyVisits: 'No contract changes; the import creates the month\'s visits only.',
+        },
         summary: {
           rows: 'Rows in file',
           importable: 'Will import',

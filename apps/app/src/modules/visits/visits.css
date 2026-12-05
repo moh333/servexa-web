@@ -773,3 +773,173 @@
   color: inherit;
   cursor: pointer;
 }
+
+.field-alert--success {
+  border-color: var(--accent-green-border);
+  background-color: var(--accent-green-bg);
+  color: var(--accent-green-fg);
+}
+
+/* Visits awaiting scheduling — one card per customer */
+.field-awaiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.field-awaiting__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.field-awaiting__who {
+  min-inline-size: 0;
+  flex: 1 1 12rem;
+}
+
+.field-awaiting__customer {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.field-awaiting__meta,
+.field-awaiting__nophone {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field-awaiting__call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target-min);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.field-awaiting__devices {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-block-start: 1px solid var(--border);
+}
+
+.field-awaiting__device {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--border);
+}
+
+.field-awaiting__device-name {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.field-awaiting__device-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* The home screen's way in, with its count */
+.field-awaiting-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--accent-teal-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--accent-teal-bg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.field-awaiting-entry > svg {
+  flex: none;
+  color: var(--accent-teal-fg);
+}
+
+.field-awaiting-entry__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.field-awaiting-entry__title {
+  font-weight: var(--weight-bold);
+}
+
+.field-awaiting-entry__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* The scheduling sheet */
+.field-schedule-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field-schedule-sheet__devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 0;
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target-min);
+  padding-block: var(--space-1);
+}
+
+.field-check input {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.field-check__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.field-check__sub {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field-check__time {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.field-schedule-sheet__plan {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

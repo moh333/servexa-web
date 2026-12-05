@@ -175,7 +175,7 @@ export function VisitDetail() {
     {
       key: 'scheduled',
       label: td.scheduled,
-      value: formatDateTime(visit.scheduled_at, locale),
+      value: visit.scheduled_at ? formatDateTime(visit.scheduled_at, locale) : t.visits.statuses.unscheduled,
       icon: <CalendarClock size={16} strokeWidth={1.75} />,
     },
     {

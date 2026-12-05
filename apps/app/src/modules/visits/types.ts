@@ -7,7 +7,7 @@ export type VisitType =
   | 'installation'
   | 'warranty_followup';
 
-export type VisitStatus = 'scheduled' | 'in_progress' | 'completed' | 'skipped';
+export type VisitStatus = 'unscheduled' | 'scheduled' | 'in_progress' | 'completed' | 'skipped';
 
 export interface VisitDeviceSummary {
   id: number;
@@ -66,7 +66,9 @@ export interface Visit {
   type: VisitType;
   type_label: string;
   title: string | null;
-  scheduled_at: string;
+  /** Null while the visit awaits scheduling. */
+  scheduled_at: string | null;
+  due_month?: string | null;
   arrived_at?: string | null;
   completed_at: string | null;
   duration_minutes?: number | null;
@@ -151,4 +153,20 @@ export interface LastVisit {
   findings: string | null;
   actions_taken: string | null;
   parts_used: string | null;
+}
+
+/** A visit awaiting a date, as the engineer's list shows it. */
+export interface UnscheduledVisit {
+  id: number;
+  type: VisitType;
+  /** YYYY-MM: the month the work is due. */
+  due_month: string | null;
+  device: { id: number; name: string | null; serial_number: string | null };
+  contract: { id: number; reference: string } | null;
+}
+
+/** One customer's visits awaiting a date: one call, one trip. */
+export interface UnscheduledGroup {
+  customer: { id: number | null; name: string | null; phone: string | null; city: string | null };
+  visits: UnscheduledVisit[];
 }

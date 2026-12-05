@@ -193,3 +193,4 @@ export { pushShortState, pushSummary } from './notifications/pushWords';
 export { PushOffBanner, PushOffLine } from './notifications/PushStatusNotice';
 export { refreshPushStatus, usePushStatus, type PushStatusSnapshot } from './notifications/usePushStatus';
 export { describePushStatus, type PushReach, type PushStatus } from './notifications/pushStatus';
+export { describeReference, type ReferenceParts } from './lib/contractReference';
