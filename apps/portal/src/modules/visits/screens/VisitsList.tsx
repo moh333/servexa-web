@@ -44,7 +44,6 @@ import { VisitFormModal } from '../components/VisitFormModal';
 import { VisitsNav } from '../components/VisitsNav';
 import { VISIT_STATUSES, VISIT_TYPES } from '../constants';
 import { useEngineers } from '../hooks/useEngineers';
-import { useRowMenu } from '../hooks/useRowMenu';
 import { useVisitMutations } from '../hooks/useVisitMutations';
 import { useVisits } from '../hooks/useVisits';
 import type {
@@ -127,8 +126,7 @@ export function VisitsList() {
   const [reassigningVisit, setReassigningVisit] = useState<Visit | null>(null);
   const [skippingVisit, setSkippingVisit] = useState<Visit | null>(null);
   const [deletingVisit, setDeletingVisit] = useState<Visit | null>(null);
-  const { openMenuId, setOpenMenuId, menuRef } = useRowMenu();
-
+  
   const hasFilters = Boolean(
     statusFilter || typeFilter || engineerFilter || customerFilter || fromDate || toDate,
   );
@@ -206,7 +204,6 @@ export function VisitsList() {
   };
 
   const openAction = (setter: (visit: Visit) => void, visit: Visit) => {
-    setOpenMenuId(null);
     clearMutationError();
     setter(visit);
   };
@@ -337,21 +334,14 @@ export function VisitsList() {
       width: '88px',
       sortable: false,
       render: (row) => {
-        const isOpen = openMenuId === row.id;
         const open = isVisitOpen(row.status);
         return (
           <RowMenu
-            open={isOpen}
             label={tv.actions.menuAria}
-            containerRef={isOpen ? menuRef : undefined}
-            onToggle={() =>
-              setOpenMenuId((prev) => (prev === row.id ? null : row.id))
-            }
           >
             <MenuItem
               to={`/visits/${row.id}`}
               icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
-              onSelect={() => setOpenMenuId(null)}
             >
               {tv.actions.view}
             </MenuItem>

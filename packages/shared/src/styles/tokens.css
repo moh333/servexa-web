@@ -315,6 +315,8 @@
   --on-image-ring: rgba(255, 255, 255, 0.35);
   --text-on-danger: #FFFFFF;
   --switch-knob: #FFFFFF;
+  /* Behind an organization's logo in dark mode when it has no dark variant */
+  --logo-plate: #F7F8FA;
 }
 
 /* ---------------------------------------------------------------------------

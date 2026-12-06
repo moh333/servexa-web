@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -132,36 +132,7 @@ export function DevicesList() {
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingDevice, setEditingDevice] = useState<Device | null>(null);
   const [deletingDevice, setDeletingDevice] = useState<Device | null>(null);
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (openMenuId === null) {
-      return;
-    }
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        event.target instanceof Node &&
-        !menuRef.current.contains(event.target)
-      ) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [openMenuId]);
 
   const uncoveredActive = warrantyFilter === 'none';
 
@@ -172,7 +143,6 @@ export function DevicesList() {
   };
 
   const handleOpenEdit = (device: Device) => {
-    setOpenMenuId(null);
     clearMutationError();
     setEditingDevice(device);
     setFormOpen(true);
@@ -290,20 +260,13 @@ export function DevicesList() {
       width: '88px',
       sortable: false,
       render: (row) => {
-        const isOpen = openMenuId === row.id;
         return (
           <RowMenu
-            open={isOpen}
             label={t.portal.devices.actions.menuAria}
-            containerRef={isOpen ? menuRef : undefined}
-            onToggle={() =>
-              setOpenMenuId((prev) => (prev === row.id ? null : row.id))
-            }
           >
             <MenuItem
               to={`/devices/${row.id}`}
               icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
-              onSelect={() => setOpenMenuId(null)}
             >
               {t.portal.devices.actions.view}
             </MenuItem>
@@ -322,7 +285,6 @@ export function DevicesList() {
                   tone="danger"
                   icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
                   onSelect={() => {
-                    setOpenMenuId(null);
                     clearMutationError();
                     setDeletingDevice(row);
                   }}

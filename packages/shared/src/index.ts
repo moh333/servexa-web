@@ -107,7 +107,14 @@ export {
   TENANT_DOMAINS,
   tenantFromHost,
 } from './lib/tenantHost';
-export { lookupOrganization, type OrganizationState } from './tenant/organization';
+export {
+  cachedOrganizationLogo,
+  lookupOrganization,
+  tenantLogoFrom,
+  type OrganizationState,
+  type TenantLogo,
+} from './tenant/organization';
+export { BrandMark, type BrandMarkProps } from './tenant/BrandMark';
 export { useOrganization } from './tenant/useOrganization';
 export { OrganizationName } from './tenant/OrganizationName';
 export { SERVEXA_HOME_URL, TenantNotFound } from './tenant/TenantNotFound';

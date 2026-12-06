@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { tenantFromHost } from '../lib/tenantHost';
-import { cachedOrganizationName, lookupOrganization, type OrganizationState } from './organization';
+import {
+  cachedOrganizationLogo,
+  cachedOrganizationName,
+  lookupOrganization,
+  type OrganizationState,
+} from './organization';
 
 /**
  * The organization this subdomain belongs to, for the login screen: its
@@ -10,7 +15,9 @@ export function useOrganization(explicitCode?: string | null): { code: string | 
   // The hostname's tenant by default; a signed-in screen passes the session's
   const [code] = useState<string | null>(() => (explicitCode === undefined ? tenantFromHost() : explicitCode));
   const [state, setState] = useState<OrganizationState>(() =>
-    code ? { status: 'loading', name: cachedOrganizationName(code) } : { status: 'none', name: null },
+    code
+      ? { status: 'loading', name: cachedOrganizationName(code), logo: cachedOrganizationLogo(code) }
+      : { status: 'none', name: null, logo: null },
   );
 
   useEffect(() => {

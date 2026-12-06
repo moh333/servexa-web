@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageBarSlotContext } from './pageBarSlot';
 import {
@@ -30,16 +25,20 @@ import {
 } from 'lucide-react';
 import {
   Avatar,
+  BrandMark,
   Button,
-  Logo,
+  getTenant,
+  tenantLogoFrom,
   useAuthContext,
   useLocale,
+  useOrganization,
   useRole,
   useTheme,
   type StaffAbility,
 } from '@servexa/shared';
 import { NotificationsMenu, PushSync } from '../modules/notifications';
 import { Menu, MenuItem, MenuSeparator } from '../ui/Menu';
+import { useTenantSettings } from '../modules/settings/hooks/useTenantSettings';
 import './shell.css';
 
 interface NavItemConfig {
@@ -64,37 +63,19 @@ export function PortalShell({ children }: { children: ReactNode }) {
   const [pageBarSlot, setPageBarSlot] = useState<HTMLDivElement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [userMenuOpen, setUserMenuOpen] = useState<boolean>(false);
-  const userMenuRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!userMenuOpen) {
-      return;
-    }
+  // The company's logo in place of Servexa's. Settings are the fresh source
+  // (the settings screen updates them on upload); until they load, the logo
+  // cached from the public lookup, so the wordmark does not flash first.
+  const tenantSettings = useTenantSettings();
+  const { state: organization } = useOrganization(getTenant());
+  const brandLogo = tenantSettings
+    ? tenantLogoFrom(tenantSettings.logo_url, tenantSettings.logo_dark_url)
+    : organization.logo;
+  const brandName = tenantSettings?.company_name ?? organization.name ?? undefined;
+  const userMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeUserMenu = useCallback(() => setUserMenuOpen(false), []);
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        userMenuRef.current &&
-        event.target instanceof Node &&
-        !userMenuRef.current.contains(event.target)
-      ) {
-        setUserMenuOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setUserMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [userMenuOpen]);
 
   const allNavItems: NavItemConfig[] = [
     {
@@ -211,7 +192,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
           />
 
           <NavLink to="/" className="portal-topbar__logo">
-            <Logo height={28} loading="eager" />
+            <BrandMark logo={brandLogo} height={40} fallbackHeight={28} alt={brandName} loading="eager" />
           </NavLink>
         </div>
 
@@ -239,8 +220,9 @@ export function PortalShell({ children }: { children: ReactNode }) {
             title={t.controls.languageToggleLabel}
           />
 
-          <div ref={userMenuRef} className="portal-user-menu">
+          <div className="portal-user-menu">
             <Button
+              ref={userMenuTriggerRef}
               variant="ghost"
               className="portal-user-menu__trigger"
               onClick={() => setUserMenuOpen((prev) => !prev)}
@@ -265,11 +247,15 @@ export function PortalShell({ children }: { children: ReactNode }) {
             </Button>
 
             {userMenuOpen ? (
-              <Menu className="portal-user-menu__dropdown" label={user?.name}>
+              <Menu
+                className="portal-user-menu__dropdown"
+                label={user?.name}
+                anchorRef={userMenuTriggerRef}
+                onClose={closeUserMenu}
+              >
                 <MenuItem
                   icon={<UserIcon size={16} strokeWidth={1.75} />}
                   onSelect={() => {
-                    setUserMenuOpen(false);
                     navigate('/profile');
                   }}
                 >
@@ -278,7 +264,6 @@ export function PortalShell({ children }: { children: ReactNode }) {
                 <MenuItem
                   icon={<KeyRound size={16} strokeWidth={1.75} />}
                   onSelect={() => {
-                    setUserMenuOpen(false);
                     navigate('/profile/password');
                   }}
                 >

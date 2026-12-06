@@ -73,3 +73,26 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* The organization's own logo (BrandMark) */
+.sx-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+}
+
+.sx-brand-mark__img {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+/* No dark variant: the single logo on a light plate, never on the dark surface */
+.sx-brand-mark--plate {
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: var(--radius-md);
+  background-color: var(--logo-plate);
+}

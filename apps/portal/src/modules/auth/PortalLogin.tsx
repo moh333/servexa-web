@@ -13,7 +13,7 @@ import {
   Card,
   Input,
   LanguageToggle,
-  Logo,
+  BrandMark,
   OrganizationName,
   TenantNotFound,
   ThemeToggle,
@@ -195,7 +195,8 @@ export function PortalLogin() {
       <main className="portal-login-center">
         <div className="portal-login-container">
           <div className="portal-login-brand">
-            <Logo height={56} loading="eager" />
+            {/* The organization's name is just below: the image needs no alt of its own */}
+            <BrandMark logo={hostTenant ? organization.logo : null} height={56} loading="eager" />
             {hostTenant ? (
               <OrganizationName state={organization} />
             ) : (

@@ -30,6 +30,7 @@ import {
   type ParsedApiError,
 } from '@servexa/shared';
 import { getSettings, getTimezones, updateSettings } from '../api/settings.api';
+import { LogoSettings } from '../components/LogoSettings';
 import { TimezoneSelect } from '../components/TimezoneSelect';
 import { setTenantSettings } from '../hooks/useTenantSettings';
 import type {
@@ -342,6 +343,15 @@ export function SettingsScreen() {
           title={ts.company.title}
           description={ts.company.description}
         >
+          {saved ? (
+            <LogoSettings
+              settings={saved}
+              onSaved={(next) => {
+                setSaved(next);
+                setTenantSettings(next);
+              }}
+            />
+          ) : null}
           <div className="portal-settings-field--wide">
             <Input
               label={ts.company.name}

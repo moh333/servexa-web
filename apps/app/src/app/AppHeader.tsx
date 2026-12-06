@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Button, Logo, useLocale } from '@servexa/shared';
+import { BrandMark, Button, getTenant, useLocale, useOrganization } from '@servexa/shared';
 import { HeaderBell } from '../modules/notifications/components/HeaderBell';
 import { isTopLevel, parentPath } from './headerNav';
 import './appHeader.css';
@@ -16,6 +16,8 @@ export function AppHeader({ title }: { title: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
+  // The signed-in organization's logo, cached and looked up once per session
+  const { state: organization } = useOrganization(getTenant());
 
   const goBack = () => {
     // Opened directly (a notification, a link): there is nothing in the app to go back to
@@ -30,7 +32,7 @@ export function AppHeader({ title }: { title: string }) {
     <header className="app-header">
       <div className="app-header__row">
         {isTopLevel(location.pathname) ? (
-          <Logo height={28} loading="lazy" />
+          <BrandMark logo={organization.logo} height={28} alt={organization.name ?? undefined} />
         ) : (
           <Button variant="ghost" className="app-header__back" onClick={goBack} icon={<BackIcon size={16} strokeWidth={1.75} />}>
             {t.more.back}

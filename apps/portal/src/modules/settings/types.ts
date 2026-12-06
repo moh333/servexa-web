@@ -15,6 +15,9 @@ export interface TenantSettings {
   visit_reminder_days: number;
   contract_alert_days: number;
   engineer_alert_days: number;
+  /** Public branding; null where nothing was uploaded. */
+  logo_url?: string | null;
+  logo_dark_url?: string | null;
   can_update: boolean;
 }
 

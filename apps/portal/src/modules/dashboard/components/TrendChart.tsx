@@ -224,6 +224,7 @@ export function TrendChart({ weeks }: TrendChartProps) {
         {active && activeIndex !== null ? (
           <div
             className="portal-trend__tooltip"
+            data-edge={activeIndex === 0 ? 'start' : activeIndex === weeks.length - 1 ? 'end' : undefined}
             style={{ insetInlineStart: `${((rtl ? WIDTH - centerX(activeIndex) : centerX(activeIndex)) / WIDTH) * 100}%` }}
             aria-hidden="true"
           >

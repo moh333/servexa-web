@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -85,39 +85,6 @@ export function CustomersList() {
     null,
   );
 
-  const [openMenuCustomerId, setOpenMenuCustomerId] = useState<number | null>(
-    null,
-  );
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (openMenuCustomerId === null) {
-      return;
-    }
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        event.target instanceof Node &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setOpenMenuCustomerId(null);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenMenuCustomerId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [openMenuCustomerId]);
 
   const governorateOptions = useMemo(() => {
     const set = new Set<string>();
@@ -175,7 +142,6 @@ export function CustomersList() {
   };
 
   const handleOpenEdit = (customer: Customer) => {
-    setOpenMenuCustomerId(null);
     clearMutationError();
     setEditingCustomer(customer);
     setFormOpen(true);
@@ -278,22 +244,13 @@ export function CustomersList() {
       width: '88px',
       sortable: false,
       render: (row) => {
-        const isOpen = openMenuCustomerId === row.id;
         return (
           <RowMenu
-            open={isOpen}
             label={t.portal.customers.actions.menuAria}
-            containerRef={isOpen ? menuContainerRef : undefined}
-            onToggle={() =>
-              setOpenMenuCustomerId((prev) =>
-                prev === row.id ? null : row.id,
-              )
-            }
           >
             <MenuItem
               to={`/customers/${row.id}`}
               icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
-              onSelect={() => setOpenMenuCustomerId(null)}
             >
               {t.portal.customers.actions.view}
             </MenuItem>
@@ -314,7 +271,6 @@ export function CustomersList() {
                   tone="danger"
                   icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
                   onSelect={() => {
-                    setOpenMenuCustomerId(null);
                     clearMutationError();
                     setDeletingCustomer(row);
                   }}

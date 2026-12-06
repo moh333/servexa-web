@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -169,39 +169,7 @@ export function ContractsList() {
   const [deletingContract, setDeletingContract] = useState<Contract | null>(
     null,
   );
-  const [openMenuContractId, setOpenMenuContractId] = useState<number | null>(
-    null,
-  );
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (openMenuContractId === null) {
-      return;
-    }
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        event.target instanceof Node &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setOpenMenuContractId(null);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenMenuContractId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [openMenuContractId]);
 
   const handleOpenCreate = () => {
     clearMutationError();
@@ -213,7 +181,6 @@ export function ContractsList() {
   };
 
   const handleOpenEdit = (contract: Contract) => {
-    setOpenMenuContractId(null);
     clearMutationError();
     setFormState({
       open: true,
@@ -223,7 +190,6 @@ export function ContractsList() {
   };
 
   const handleOpenRenew = (contract: Contract) => {
-    setOpenMenuContractId(null);
     clearMutationError();
     setFormState({
       open: true,
@@ -338,7 +304,6 @@ export function ContractsList() {
       width: '132px',
       sortable: false,
       render: (row) => {
-        const isOpen = openMenuContractId === row.id;
         const renewable = canManage && isContractRenewable(row, alertDays);
 
         return (
@@ -355,19 +320,11 @@ export function ContractsList() {
             ) : null}
 
             <RowMenu
-              open={isOpen}
               label={t.portal.contracts.actions.menuAria}
-              containerRef={isOpen ? menuContainerRef : undefined}
-              onToggle={() =>
-                setOpenMenuContractId((prev) =>
-                  prev === row.id ? null : row.id,
-                )
-              }
             >
               <MenuItem
                 to={`/contracts/${row.id}`}
                 icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
-                onSelect={() => setOpenMenuContractId(null)}
               >
                 {t.portal.contracts.actions.view}
               </MenuItem>
@@ -397,7 +354,6 @@ export function ContractsList() {
                     tone="danger"
                     icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
                     onSelect={() => {
-                      setOpenMenuContractId(null);
                       clearMutationError();
                       setDeletingContract(row);
                     }}

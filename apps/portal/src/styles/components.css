@@ -322,12 +322,11 @@ textarea {
   justify-content: flex-end;
 }
 
+/* Placed by usePopover: fixed at the document root, against its trigger */
 .portal-menu {
-  position: absolute;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-end: 0;
-  z-index: 45;
+  z-index: var(--layer-popover);
   min-inline-size: 200px;
+  max-inline-size: calc(100vw - 16px);
   display: flex;
   flex-direction: column;
   padding: var(--space-1);
@@ -588,7 +587,8 @@ textarea {
   white-space: nowrap;
 }
 
-.ui-datatable__cell--free .ui-datatable__cell-text {
+.ui-datatable__cell--free .ui-datatable__cell-text,
+.ui-datatable__cell--free .ui-datatable__cell-text > * {
   max-inline-size: none;
   overflow: visible;
 }

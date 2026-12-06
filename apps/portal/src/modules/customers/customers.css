@@ -50,6 +50,8 @@
   color: var(--color-text-muted);
   direction: ltr;
   unicode-bidi: isolate;
+  /* An LTR run under an RTL name: aligned with the name, not to the left */
+  text-align: match-parent;
 }
 
 .portal-count-badge {

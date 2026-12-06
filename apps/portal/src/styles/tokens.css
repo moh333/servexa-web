@@ -267,6 +267,12 @@
   --on-image: var(--white);
   --text-on-danger: var(--action-danger-fg);
   --switch-knob: var(--white);
+  /* Behind a company logo in dark mode when it has no dark variant: Clinical
+     Canvas, the surface the logo was most likely drawn for */
+  --logo-plate: var(--brand-canvas);
+  /* The settings preview shows both surfaces whatever the theme: fixed values */
+  --swatch-light: var(--white);
+  --swatch-dark: var(--pine-night);
   --on-image-shadow: rgba(0, 0, 0, 0.45);
   --on-image-ring: rgba(255, 255, 255, 0.35);
 
@@ -278,6 +284,11 @@
     0 2px 6px light-dark(var(--shadow-ink-light), var(--shadow-ink-dark)),
     0 24px 48px light-dark(var(--shadow-ink-light-strong), var(--shadow-ink-dark-strong));
   --elevation-bar: 0 -1px 0 light-dark(var(--mist-150), var(--pine-line));
+
+  /* Stacking, lowest first. Popovers sit above the sticky table header
+     (2), the sidebar (35) and the topbar (40); below form modals (70),
+     confirmations (75), the lightbox (1000) and toasts (1100). */
+  --layer-popover: 50;
 
   /* Shape */
   --radius-control: 6px;

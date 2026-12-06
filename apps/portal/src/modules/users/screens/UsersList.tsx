@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -111,40 +111,10 @@ export function UsersList() {
   } | null>(null);
 
   // Row action menu & confirmation dialog state
-  const [openMenuUserId, setOpenMenuUserId] = useState<number | null>(null);
-  const [pendingAction, setPendingAction] = useState<PendingAction | null>(
+    const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null,
   );
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (openMenuUserId === null) {
-      return;
-    }
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        event.target instanceof Node &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setOpenMenuUserId(null);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenMenuUserId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [openMenuUserId]);
 
   const sortedUsers = useMemo(() => {
     if (!sort) {
@@ -185,7 +155,6 @@ export function UsersList() {
   };
 
   const handleOpenEdit = (staffUser: StaffUser) => {
-    setOpenMenuUserId(null);
     clearMutationError();
     setEditingUser(staffUser);
     setRevealedPassword(null);
@@ -313,15 +282,9 @@ export function UsersList() {
       width: '88px',
       sortable: false,
       render: (row) => {
-        const isOpen = openMenuUserId === row.id;
         return (
           <RowMenu
-            open={isOpen}
             label={t.portal.users.actions.menuAria}
-            containerRef={isOpen ? menuContainerRef : undefined}
-            onToggle={() =>
-              setOpenMenuUserId((prev) => (prev === row.id ? null : row.id))
-            }
           >
             <MenuItem
               icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
@@ -333,7 +296,6 @@ export function UsersList() {
             <MenuItem
               icon={<Power size={16} strokeWidth={1.75} aria-hidden="true" />}
               onSelect={() => {
-                setOpenMenuUserId(null);
                 clearMutationError();
                 setPendingAction({
                   type: row.is_active ? 'deactivate' : 'activate',
@@ -349,7 +311,6 @@ export function UsersList() {
             <MenuItem
               icon={<KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />}
               onSelect={() => {
-                setOpenMenuUserId(null);
                 clearMutationError();
                 setPendingAction({
                   type: 'reset_password',
@@ -366,7 +327,6 @@ export function UsersList() {
               tone="danger"
               icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
               onSelect={() => {
-                setOpenMenuUserId(null);
                 clearMutationError();
                 setPendingAction({
                   type: 'delete',

@@ -143,3 +143,131 @@
     flex: 1;
   }
 }
+
+/* Company logo ----------------------------------------------------------- */
+.portal-logo-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-end: var(--space-5);
+  border-block-end: 1px solid var(--line-hairline);
+}
+
+.portal-logo-settings__title,
+.portal-logo-settings__subtitle {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.portal-logo-settings__hint,
+.portal-logo-settings__note {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: var(--type-small-lh);
+  color: var(--text-muted-c);
+}
+
+.portal-logo-settings__swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  max-inline-size: 36rem;
+}
+
+.portal-logo-swatch {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Each logo at the topbar's height and at the login's, so both are judged */
+.portal-logo-swatch__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 7rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-card);
+}
+
+.portal-logo-swatch--light .portal-logo-swatch__stage {
+  background-color: var(--swatch-light);
+}
+
+.portal-logo-swatch--dark .portal-logo-swatch__stage {
+  background-color: var(--swatch-dark);
+}
+
+.portal-logo-swatch__img {
+  display: block;
+  block-size: 56px;
+  inline-size: auto;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+.portal-logo-swatch__plate {
+  display: inline-flex;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: var(--radius-control);
+  background-color: var(--logo-plate);
+}
+
+.portal-logo-swatch__empty {
+  color: var(--text-subtle);
+}
+
+.portal-logo-swatch--dark .portal-logo-swatch__empty {
+  color: var(--pine-text-subtle);
+}
+
+.portal-logo-swatch__caption {
+  font-size: var(--type-small);
+  line-height: var(--type-small-lh);
+  color: var(--text-muted-c);
+}
+
+.portal-logo-settings__dark {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+}
+
+.portal-logo-settings__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--type-small-lh);
+  margin: 0;
+  font-size: var(--type-small);
+}
+
+.portal-logo-settings__status--ok {
+  color: var(--status-success-text);
+}
+
+.portal-logo-settings__status--error {
+  color: var(--status-danger-text);
+}
+
+.portal-logo-settings__input {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .portal-logo-settings__swatches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Form actions start under the text they act on; .ui-button-row is end-aligned for dialog footers */
+.portal-logo-settings__actions {
+  justify-content: flex-start;
+}

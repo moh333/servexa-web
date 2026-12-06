@@ -112,21 +112,6 @@
   color: var(--color-text);
 }
 
-.portal-row-actions__menu {
-  position: absolute;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-end: 0;
-  z-index: 45;
-  min-inline-size: 215px;
-  display: flex;
-  flex-direction: column;
-  padding-block: var(--space-1);
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-}
-
 .portal-row-actions__item {
   display: flex;
   align-items: center;

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LanguageToggle,
-  Logo,
+  BrandMark,
   OrganizationName,
   TenantNotFound,
   ThemeToggle,
@@ -42,7 +42,8 @@ export function Login() {
 
       <div className="login-body">
         <header className="login-brand">
-          <Logo height={64} loading="eager" />
+          {/* The organization's name is just below: the image needs no alt of its own */}
+          <BrandMark logo={organizationCode ? organization.logo : null} height={64} loading="eager" />
           {organizationCode ? (
             <OrganizationName state={organization} />
           ) : (

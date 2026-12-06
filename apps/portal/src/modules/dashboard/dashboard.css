@@ -938,10 +938,14 @@
   stroke-width: 2;
 }
 
+/* Centred on its week; the first and last weeks' tooltips line up with the
+   chart's edge instead of hanging past it. translate is physical, so its
+   sign follows the direction. */
 .portal-trend__tooltip {
+  --tip-shift: -50%;
   position: absolute;
   inset-block-start: 0;
-  translate: -50% 0;
+  translate: var(--tip-shift) 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -958,9 +962,26 @@
   pointer-events: none;
 }
 
-:root[dir='rtl'] .portal-trend__tooltip {
-  translate: 50% 0;
+.portal-trend__tooltip[data-edge='start'] {
+  --tip-shift: 0%;
 }
+
+.portal-trend__tooltip[data-edge='end'] {
+  --tip-shift: -100%;
+}
+
+:root[dir='rtl'] .portal-trend__tooltip {
+  --tip-shift: 50%;
+}
+
+:root[dir='rtl'] .portal-trend__tooltip[data-edge='start'] {
+  --tip-shift: 0%;
+}
+
+:root[dir='rtl'] .portal-trend__tooltip[data-edge='end'] {
+  --tip-shift: 100%;
+}
+
 
 .portal-trend__tooltip > span {
   display: inline-flex;
