@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # lint also runs the typecheck and the no-Arabic-outside-i18n check
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # Built as deploy.sh builds them for servexa.site; deployment itself stays on deploy.sh
+      - run: npm run build:app
+        env:
+          DEPLOY_TARGET: production
+
+      - run: npm run build:portal
+        env:
+          DEPLOY_TARGET: production

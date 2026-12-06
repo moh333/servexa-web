@@ -10,6 +10,7 @@ import type {
   VisitReport,
   VisitResponse,
 } from '../types';
+import type { VisitOrderBy } from '../lib/visitFilters';
 
 export interface ListVisitsParams {
   scheduled_from?: string;
@@ -20,8 +21,7 @@ export interface ListVisitsParams {
   /** Customer, device name or serial, contract reference. */
   search?: string;
   device_id?: number;
-  /** action: awaiting a date, then booked by date, then done (newest first). */
-  orderBy?: 'scheduled_at' | 'action';
+  orderBy?: VisitOrderBy;
   direction?: 'asc' | 'desc';
   page?: number;
   per_page?: number;

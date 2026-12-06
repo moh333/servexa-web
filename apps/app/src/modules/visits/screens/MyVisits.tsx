@@ -13,6 +13,7 @@ import {
 import { AppNav } from '../../../app/AppNav';
 import { listVisits } from '../api/visits.api';
 import { VisitStateChip } from '../components/VisitStateChip';
+import { visitHistoryQuery } from '../lib/visitFilters';
 import type { Visit } from '../types';
 import '../visits.css';
 import { AppHeader } from '../../../app/AppHeader';
@@ -41,8 +42,7 @@ export function MyVisits() {
 
   useEffect(() => {
     let active = true;
-    // Newest first: the last visit is the one most often looked up
-    listVisits({ scheduled_from: from, scheduled_to: to, direction: 'desc', page })
+    listVisits({ ...visitHistoryQuery(from, to), page })
       .then((response) => {
         if (!active) {
           return;

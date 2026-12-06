@@ -19,6 +19,7 @@ import { listVisitCustomers, listVisits } from '../api/visits.api';
 import { VisitListRow, VisitListRowSkeleton } from '../components/VisitListRow';
 import {
   NO_FILTERS,
+  VISITS_PAGE_SIZE,
   VISIT_STATUSES,
   VISIT_TYPES,
   activeFilterCount,
@@ -30,7 +31,6 @@ import {
 import type { Visit } from '../types';
 import '../visits.css';
 
-const PAGE_SIZE = 20;
 const SKELETON_ROWS = ['vs-1', 'vs-2', 'vs-3', 'vs-4', 'vs-5', 'vs-6'] as const;
 const visitKey = (visit: Visit) => visit.id;
 const renderVisit = (visit: Visit) => <VisitListRow visit={visit} />;
@@ -61,7 +61,7 @@ export function VisitsList() {
   const key = owner ? `visits|${owner}|${locale}|${JSON.stringify(query)}` : null;
   const list = usePagedList<Visit>(
     key,
-    (page) => listVisits({ ...query, page, per_page: PAGE_SIZE }),
+    (page) => listVisits({ ...query, page, per_page: VISITS_PAGE_SIZE }),
     tv.loadFailed,
   );
   const { refresh } = list;

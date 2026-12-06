@@ -20,7 +20,6 @@ export async function listWarrantyDevices({
   filter = null,
 }: ListWarrantiesParams): Promise<PaginatedWarrantyDevicesResponse> {
   const params: Record<string, string | number> = {
-    order_by: 'warranty_ends_at',
     orderBy: 'warranty_ends_at',
     direction: 'asc',
   };

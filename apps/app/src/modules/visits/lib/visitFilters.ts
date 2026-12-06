@@ -9,6 +9,16 @@ import type { VisitStatus, VisitType } from '../types';
 export const VISIT_STATUSES: readonly VisitStatus[] = ['unscheduled', 'scheduled', 'in_progress', 'completed', 'skipped'];
 export const VISIT_TYPES: readonly VisitType[] = ['preventive', 'corrective', 'installation', 'warranty_followup'];
 
+/**
+ * Every orderBy the app sends to GET /visits. action: awaiting a date, then
+ * booked by date, then done (newest first).
+ */
+export const VISIT_ORDER_BY = ['scheduled_at', 'action'] as const;
+export type VisitOrderBy = (typeof VISIT_ORDER_BY)[number];
+
+/** Rows per page on the visits screen; the API caps per_page at 50. */
+export const VISITS_PAGE_SIZE = 20;
+
 export interface VisitFilters {
   search: string;
   status: VisitStatus | '';
@@ -68,8 +78,8 @@ export function activeFilterCount(filters: VisitFilters): number {
  * The API query: the server searches, filters, orders (what needs action
  * first) and counts; the screen never sorts or counts a loaded page.
  */
-export function visitsQuery(filters: VisitFilters): Record<string, string> {
-  const query: Record<string, string> = { orderBy: 'action' };
+export function visitsQuery(filters: VisitFilters): Record<string, string> & { orderBy: VisitOrderBy } {
+  const query: Record<string, string> & { orderBy: VisitOrderBy } = { orderBy: 'action' };
   const search = filters.search.trim();
   if (search) {
     query.search = search;
@@ -90,4 +100,12 @@ export function visitsQuery(filters: VisitFilters): Record<string, string> {
     query.customer_id = filters.customer;
   }
   return query;
+}
+
+/**
+ * The history screen's query: one date range, newest first (the last visit
+ * is the one most often looked up), in the API's default order.
+ */
+export function visitHistoryQuery(from: string, to: string): { scheduled_from: string; scheduled_to: string; direction: 'desc' } {
+  return { scheduled_from: from, scheduled_to: to, direction: 'desc' };
 }
