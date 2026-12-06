@@ -379,18 +379,17 @@ export function BulkSchedule() {
                   ))}
                 </Select>
               </div>
-              <button
-                type="button"
-                aria-pressed={uncoveredOnly}
-                className={`portal-toggle-chip ${uncoveredOnly ? 'portal-toggle-chip--active' : ''}`.trim()}
+              <Button
+                variant="secondary"
+                pressed={uncoveredOnly}
+                icon={<ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => {
                   setUncoveredOnly((v) => !v);
                   setPage(1);
                 }}
               >
-                <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{ts.uncoveredOnly}</span>
-              </button>
+                {ts.uncoveredOnly}
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -506,22 +505,24 @@ export function BulkSchedule() {
                           <span className="portal-entity-cell__name">{device.name}</span>
                           <span className="portal-entity-cell__code">
                             <SerialNumber value={device.serial_number} />
-                            {device.customer_name ? ` · ${device.customer_name}` : ''}
                           </span>
+                          {device.customer_name ? (
+                            <span className="portal-entity-cell__code">{device.customer_name}</span>
+                          ) : null}
                           {invalid ? (
                             <span className="portal-invalid-tag">{ts.invalidBadge}</span>
                           ) : null}
                         </span>
-                        <button
-                          type="button"
-                          className="portal-icon-btn portal-icon-btn--sm"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconOnly
+                          icon={<X size={16} strokeWidth={1.75} aria-hidden="true" />}
                           onClick={() => removeDevice(device.id)}
                           aria-label={interpolate(ts.removeFromSelection, {
                             name: device.name,
                           })}
-                        >
-                          <X size={16} strokeWidth={1.75} />
-                        </button>
+                        />
                       </li>
                     );
                   })}

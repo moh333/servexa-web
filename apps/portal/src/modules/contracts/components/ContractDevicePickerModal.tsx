@@ -133,15 +133,15 @@ export function ContractDevicePickerModal({
           <h2 id={titleId} className="portal-modal__title">
             {t.portal.contracts.detail.pickerModalTitle}
           </h2>
-          <button
-            type="button"
-            className="portal-modal__close"
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
             disabled={acting}
             onClick={onClose}
             aria-label={t.controls.closeSheet}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          />
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
@@ -173,14 +173,16 @@ export function ContractDevicePickerModal({
 
           <footer className="portal-modal__footer">
             <Button
+              size="lg"
               type="button"
-              variant="secondary"
+              variant="ghost"
               disabled={acting}
               onClick={onClose}
             >
               {t.portal.common.cancel}
             </Button>
             <Button
+              size="lg"
               type="submit"
               variant="primary"
               loading={acting}

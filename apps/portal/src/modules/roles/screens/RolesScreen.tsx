@@ -136,6 +136,7 @@ export function RolesScreen() {
     },
     {
       key: 'actions',
+      truncate: false,
       sortable: false,
       align: 'end',
       header: tr.columns.actions,
@@ -234,6 +235,7 @@ export function RolesScreen() {
       ) : null}
 
       <ConfirmDialog
+        tone="danger"
         open={deleting !== null}
         title={tr.confirmDeleteTitle}
         message={interpolate(tr.confirmDeleteMessage, { name: deleting?.name ?? '' })}

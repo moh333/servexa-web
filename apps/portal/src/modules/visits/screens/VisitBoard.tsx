@@ -69,14 +69,14 @@ export function VisitBoard() {
 
       <section className="portal-visits-daybar" aria-label={tb.date}>
         <div className="portal-visits-daybar__nav">
-          <button
-            type="button"
-            className="portal-icon-btn"
+          <Button
+            variant="secondary"
+            size="md"
+            iconOnly
+            icon={<PrevIcon size={18} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => setDate((d) => shiftDateKey(d, -1))}
             aria-label={tb.previousDay}
-          >
-            <PrevIcon size={18} strokeWidth={1.75} />
-          </button>
+          />
           <div className="portal-visits-daybar__date">
             <Input
               type="date"
@@ -90,14 +90,14 @@ export function VisitBoard() {
               }}
             />
           </div>
-          <button
-            type="button"
-            className="portal-icon-btn"
+          <Button
+            variant="secondary"
+            size="md"
+            iconOnly
+            icon={<NextIcon size={18} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => setDate((d) => shiftDateKey(d, 1))}
             aria-label={tb.nextDay}
-          >
-            <NextIcon size={18} strokeWidth={1.75} />
-          </button>
+          />
           <Button
             type="button"
             variant="ghost"

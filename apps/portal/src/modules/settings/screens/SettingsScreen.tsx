@@ -14,6 +14,7 @@ import {
   Shield,
 } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   ConfirmDialog,
@@ -260,7 +261,7 @@ export function SettingsScreen() {
       subtitle={ts.subtitle}
       actions={
         can('manage_users') ? (
-          <Link to={teamHref('roles')} className="ui-button ui-button--secondary">
+          <Link to={teamHref('roles')} className={buttonClassName({ variant: 'secondary' })}>
             <Shield size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{t.portal.roles.manageRoles}</span>
           </Link>

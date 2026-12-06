@@ -180,6 +180,7 @@ export function UserFormModal({
 
           <footer className="portal-modal__footer">
             <Button
+              size="lg"
               type="button"
               variant="primary"
               fullWidth
@@ -246,15 +247,15 @@ export function UserFormModal({
           <h2 id={titleId} className="portal-modal__title">
             {isEdit ? t.portal.users.editUser : t.portal.users.addUser}
           </h2>
-          <button
-            type="button"
-            className="portal-modal__close"
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
             disabled={saving}
             onClick={onClose}
             aria-label={t.controls.closeSheet}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          />
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
@@ -386,14 +387,15 @@ export function UserFormModal({
 
           <footer className="portal-modal__footer">
             <Button
+              size="lg"
               type="button"
-              variant="secondary"
+              variant="ghost"
               disabled={saving}
               onClick={onClose}
             >
               {t.portal.users.actions.cancel}
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button size="lg" type="submit" variant="primary" loading={saving}>
               {saving
                 ? t.portal.users.actions.saving
                 : t.portal.users.actions.save}

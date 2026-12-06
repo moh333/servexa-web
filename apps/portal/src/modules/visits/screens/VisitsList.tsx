@@ -9,7 +9,6 @@ import {
   Eye,
   Image as ImageIcon,
   Layers,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   SkipForward,
@@ -37,6 +36,7 @@ import {
   type DataTableSortState,
   SerialNumber,
 } from '@servexa/shared';
+import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { useCustomersDropdown } from '../../customers';
 import type { VisitOrderBy } from '../api/visits.api';
 import { ReassignModal } from '../components/ReassignModal';
@@ -319,7 +319,7 @@ export function VisitsList() {
       key: 'attachments',
       header: tv.columns.attachments,
       sortable: false,
-      align: 'center',
+      numeric: true,
       render: (row) => (
         <span
           className={`portal-visit-count ${row.attachments_count > 0 ? '' : 'portal-muted-text'}`.trim()}
@@ -331,6 +331,7 @@ export function VisitsList() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: tv.columns.actions,
       align: 'end',
       width: '88px',
@@ -339,86 +340,63 @@ export function VisitsList() {
         const isOpen = openMenuId === row.id;
         const open = isVisitOpen(row.status);
         return (
-          <div ref={isOpen ? menuRef : undefined} className="portal-row-actions">
-            <button
-              type="button"
-              className="portal-row-actions__trigger"
-              aria-label={tv.actions.menuAria}
-              aria-expanded={isOpen}
-              aria-haspopup="menu"
-              onClick={() =>
-                setOpenMenuId((prev) => (prev === row.id ? null : row.id))
-              }
+          <RowMenu
+            open={isOpen}
+            label={tv.actions.menuAria}
+            containerRef={isOpen ? menuRef : undefined}
+            onToggle={() =>
+              setOpenMenuId((prev) => (prev === row.id ? null : row.id))
+            }
+          >
+            <MenuItem
+              to={`/visits/${row.id}`}
+              icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => setOpenMenuId(null)}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} />
-            </button>
-
-            {isOpen ? (
-              <div className="portal-row-actions__menu" role="menu">
-                <Link
-                  to={`/visits/${row.id}`}
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => setOpenMenuId(null)}
+              {tv.actions.view}
+            </MenuItem>
+            {canSchedule && open ? (
+              <>
+                <MenuItem
+                  icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  onSelect={() =>
+                    openAction((v) => {
+                      setEditingVisit(v);
+                      setFormOpen(true);
+                    }, row)
+                  }
                 >
-                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{tv.actions.view}</span>
-                </Link>
-                {canSchedule && open ? (
-                  <>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="portal-row-actions__item"
-                      onClick={() =>
-                        openAction((v) => {
-                          setEditingVisit(v);
-                          setFormOpen(true);
-                        }, row)
-                      }
-                    >
-                      <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{tv.actions.edit}</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="portal-row-actions__item"
-                      onClick={() => openAction(setReassigningVisit, row)}
-                    >
-                      <UserCog size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{tv.actions.reassign}</span>
-                    </button>
-                  </>
-                ) : null}
-                {canSchedule && canSkipVisit(row.status) ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => openAction(setSkippingVisit, row)}
-                  >
-                    <SkipForward size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{tv.actions.skip}</span>
-                  </button>
-                ) : null}
-                {canDelete ? (
-                  <>
-                    <div className="portal-user-menu__divider" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="portal-row-actions__item portal-row-actions__item--danger"
-                      onClick={() => openAction(setDeletingVisit, row)}
-                    >
-                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{tv.actions.delete}</span>
-                    </button>
-                  </>
-                ) : null}
-              </div>
+                  {tv.actions.edit}
+                </MenuItem>
+                <MenuItem
+                  icon={<UserCog size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  onSelect={() => openAction(setReassigningVisit, row)}
+                >
+                  {tv.actions.reassign}
+                </MenuItem>
+              </>
             ) : null}
-          </div>
+            {canSchedule && canSkipVisit(row.status) ? (
+              <MenuItem
+                icon={<SkipForward size={16} strokeWidth={1.75} aria-hidden="true" />}
+                onSelect={() => openAction(setSkippingVisit, row)}
+              >
+                {tv.actions.skip}
+              </MenuItem>
+            ) : null}
+            {canDelete ? (
+              <>
+                <MenuSeparator />
+                <MenuItem
+                  tone="danger"
+                  icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  onSelect={() => openAction(setDeletingVisit, row)}
+                >
+                  {tv.actions.delete}
+                </MenuItem>
+              </>
+            ) : null}
+          </RowMenu>
         );
       },
     },
@@ -643,6 +621,7 @@ export function VisitsList() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(skippingVisit)}
         title={tv.actions.confirmSkipTitle}
         message={
@@ -663,6 +642,7 @@ export function VisitsList() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(deletingVisit)}
         title={tv.actions.confirmDeleteTitle}
         message={

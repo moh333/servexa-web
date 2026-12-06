@@ -126,19 +126,6 @@
   unicode-bidi: isolate;
 }
 
-.portal-tenant-chip__change {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--touch-target-min);
-  padding-inline: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .portal-login-error {
   display: flex;
   align-items: flex-start;

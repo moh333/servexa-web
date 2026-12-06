@@ -1,0 +1,832 @@
+/*
+ * Portal component layer: the shared components as the portal draws them,
+ * plus the patterns every module uses (dialogs, menus, tables, empty
+ * states). Loaded last, so at equal specificity it follows shared ui.css and
+ * the module stylesheets. Token colours and logical properties only.
+ */
+
+/* Page header ------------------------------------------------------------ */
+.ui-page-header {
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
+  background-color: transparent;
+  color: inherit;
+}
+
+.ui-page-header__title {
+  font-size: var(--type-page);
+  line-height: var(--type-page-lh);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.ui-page-header__subtitle {
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  color: var(--text-muted-c);
+}
+
+.ui-page-header__actions {
+  gap: var(--space-2);
+}
+
+/* Card: tone and a hairline, no shadow ------------------------------------ */
+.ui-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+/* Fields ----------------------------------------------------------------- */
+.ui-field {
+  gap: var(--space-1);
+}
+
+.ui-field__label {
+  font-size: var(--type-small);
+  line-height: var(--type-small-lh);
+  font-weight: var(--weight-medium);
+  color: var(--text-default);
+}
+
+.ui-input-wrapper,
+.ui-select-wrapper {
+  block-size: var(--control-md);
+  min-block-size: var(--control-md);
+  background-color: var(--surface-control);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-control);
+  transition: var(--motion-colour);
+}
+
+.ui-input-wrapper:hover,
+.ui-select-wrapper:hover {
+  border-color: var(--action-secondary-line-hover);
+}
+
+.ui-input-wrapper:focus-within,
+.ui-select-wrapper:focus-within {
+  border-color: var(--focus-ring);
+  box-shadow: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.ui-input-wrapper--error,
+.ui-select-wrapper--error {
+  border-color: var(--status-danger-mark);
+}
+
+.ui-input-wrapper--error:focus-within,
+.ui-select-wrapper--error:focus-within {
+  border-color: var(--status-danger-mark);
+  outline-color: var(--status-danger-mark);
+  box-shadow: none;
+}
+
+.ui-input,
+.ui-select {
+  padding-inline: var(--space-3);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  color: var(--text-default);
+}
+
+.ui-input:focus-visible,
+.ui-select:focus-visible {
+  outline: none;
+}
+
+.ui-input__icon,
+.ui-select__icon {
+  padding-inline-start: var(--space-3);
+  color: var(--text-muted-c);
+}
+
+.ui-input--with-icon,
+.ui-select--with-icon {
+  padding-inline-start: var(--space-2);
+}
+
+.ui-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+.ui-select option {
+  background-color: var(--surface-raised);
+  color: var(--text-default);
+}
+
+.ui-input__toggle {
+  min-inline-size: var(--control-sm);
+  min-block-size: var(--control-sm);
+  border-radius: var(--radius-control);
+}
+
+.ui-field__helper,
+.ui-field__error {
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-lh);
+}
+
+.ui-field__error {
+  color: var(--status-danger-text);
+}
+
+textarea {
+  border-radius: var(--radius-control);
+}
+
+/* Tags: status, warranty, days remaining. Square-cornered labels, not pills */
+.ui-status-badge,
+.ui-warranty-badge,
+.ui-days-remaining {
+  gap: var(--space-1);
+  padding-block: 1px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-lh);
+  font-weight: var(--weight-medium);
+}
+
+.ui-status-badge__dot {
+  inline-size: 6px;
+  block-size: 6px;
+}
+
+/* Days remaining: under a week reads as danger and heavier; the rest of the
+   window as warning; outside it, plain text without a tag */
+.ui-days-remaining--danger {
+  background-color: var(--status-danger-surface);
+  border-color: var(--status-danger-line);
+  color: var(--status-danger-text);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-days-remaining--warning {
+  background-color: var(--status-warning-surface);
+  border-color: var(--status-warning-line);
+  color: var(--status-warning-text);
+}
+
+.ui-days-remaining--neutral {
+  padding-inline: 0;
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--text-default);
+  font-weight: var(--weight-regular);
+}
+
+/* Tabs: an underline, not a filled chip ---------------------------------- */
+.ui-tabs,
+.portal-team-tabs {
+  gap: var(--space-1);
+  padding-block-end: 0;
+  border-block-end: 1px solid var(--line-hairline);
+}
+
+.ui-tabs__tab,
+.portal-team-tabs__tab {
+  min-block-size: var(--control-md);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  margin-block-end: -1px;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted-c);
+  transition: var(--motion-colour);
+}
+
+.ui-tabs__tab:hover,
+.portal-team-tabs__tab:hover {
+  background-color: transparent;
+  color: var(--text-strong);
+  border-block-end-color: var(--line-strong);
+}
+
+.ui-tabs__tab--active,
+.portal-team-tabs__tab--active {
+  background-color: transparent;
+  color: var(--text-strong);
+  font-weight: var(--weight-semibold);
+  border-block-end-color: var(--focus-ring);
+}
+
+.ui-tabs__tab:focus-visible,
+.portal-team-tabs__tab:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-control);
+}
+
+.ui-tabs__count {
+  min-inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--radius-xs);
+  font-weight: var(--weight-medium);
+}
+
+.ui-tabs__tab--active .ui-tabs__count {
+  background-color: var(--surface-selected);
+  color: var(--text-link);
+}
+
+/* Dialogs: ConfirmDialog (.ui-dialog) and form modals (.portal-modal) ------ */
+.ui-dialog-backdrop,
+.portal-modal-backdrop {
+  background-color: var(--surface-scrim);
+}
+
+.ui-dialog,
+.portal-modal {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--elevation-dialog);
+}
+
+.ui-dialog__header,
+.portal-modal__header {
+  gap: var(--space-3);
+  padding-block: var(--space-4) var(--space-2);
+  padding-inline: var(--space-6) var(--space-4);
+  border-block-end: 0;
+}
+
+.ui-dialog__title,
+.portal-modal__title {
+  flex: 1;
+  font-size: var(--type-title-sm);
+  line-height: var(--type-title-sm-lh);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.ui-dialog__body,
+.portal-modal__body {
+  padding-block: var(--space-2) var(--space-5);
+  padding-inline: var(--space-6);
+}
+
+.ui-dialog__message {
+  font-size: var(--type-body-lg);
+  line-height: var(--type-body-lg-lh);
+  color: var(--text-default);
+}
+
+.ui-dialog__footer,
+.portal-modal__footer {
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-6);
+  background-color: var(--surface-sunken);
+  border-block-start: 1px solid var(--line-hairline);
+}
+
+.ui-dialog__alert {
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-surface);
+  border-color: var(--status-danger-line);
+  color: var(--status-danger-text);
+}
+
+/* A destructive confirmation names its weight before it is read */
+.ui-dialog--danger {
+  border-block-start: 3px solid var(--status-danger-mark);
+}
+
+.ui-dialog__tone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-surface);
+  color: var(--status-danger-text);
+}
+
+/* Menus (portal-menu: row actions, user menu) ----------------------------- */
+.portal-row-menu,
+.portal-user-menu {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.portal-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 45;
+  min-inline-size: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-popover);
+}
+
+.portal-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--control-md);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  font-weight: var(--weight-regular);
+  color: var(--text-default);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: var(--motion-colour);
+}
+
+.portal-menu__item:hover,
+.portal-menu__item:focus-visible {
+  background-color: var(--surface-hover);
+  color: var(--text-strong);
+}
+
+.portal-menu__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.portal-menu__icon {
+  display: inline-flex;
+  color: var(--text-muted-c);
+}
+
+.portal-menu__item--danger,
+.portal-menu__item--danger .portal-menu__icon {
+  color: var(--status-danger-text);
+}
+
+.portal-menu__item--danger:hover,
+.portal-menu__item--danger:focus-visible {
+  background-color: var(--status-danger-surface);
+  color: var(--status-danger-text);
+}
+
+.portal-menu__separator {
+  block-size: 1px;
+  margin-block: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  background-color: var(--line-hairline);
+}
+
+/* Filter tiles: a summary figure that filters the list -------------------- */
+.portal-filter-tile {
+  --tile-accent: var(--status-neutral-mark);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  background-color: var(--surface-card);
+  border: 1px solid var(--line-hairline);
+  border-inline-start: 3px solid var(--tile-accent);
+  border-radius: var(--radius-card);
+  color: var(--text-default);
+  text-align: start;
+  transition: var(--motion-colour);
+}
+
+.portal-filter-tile--danger {
+  --tile-accent: var(--status-danger-mark);
+}
+
+.portal-filter-tile--warning {
+  --tile-accent: var(--status-warning-mark);
+}
+
+.portal-filter-tile--success {
+  --tile-accent: var(--status-success-mark);
+}
+
+.portal-filter-tile:hover {
+  background-color: var(--surface-row-hover);
+  border-color: var(--line-strong);
+  border-inline-start-color: var(--tile-accent);
+}
+
+.portal-filter-tile[aria-pressed='true'] {
+  background-color: var(--surface-selected);
+  border-color: var(--focus-ring);
+  border-inline-start-color: var(--tile-accent);
+}
+
+.portal-filter-tile__icon {
+  display: inline-flex;
+  color: var(--text-muted-c);
+}
+
+.portal-filter-tile__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.portal-filter-tile__label {
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.portal-filter-tile__hint {
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-lh);
+  color: var(--text-muted-c);
+}
+
+.portal-filter-tile__count {
+  font-size: var(--type-title);
+  line-height: var(--type-title-lh);
+  font-weight: var(--weight-figure);
+  color: var(--text-strong);
+}
+
+/* Data table ------------------------------------------------------------- */
+.ui-datatable-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  overflow: clip;
+}
+
+/* The table scrolls inside its card so the sticky header has a scroller to
+   stick to; the page keeps its own scroll for everything else */
+.ui-datatable-scroll {
+  max-block-size: max(22rem, calc(100dvh - 15rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-datatable {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Solid, sunken, with a strong rule: nothing scrolls visibly behind it */
+.ui-datatable__head {
+  border-block-end: 0;
+}
+
+.ui-datatable__th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  block-size: 36px;
+  padding-block: 0;
+  padding-inline: var(--table-cell-inline);
+  background-color: var(--surface-sunken);
+  border-block-end: 1px solid var(--line-strong);
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-lh);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted-c);
+  text-align: start;
+}
+
+.ui-datatable__th-label,
+.ui-datatable__sort-btn {
+  min-block-size: 28px;
+}
+
+.ui-datatable__sort-btn {
+  border-radius: var(--radius-xs);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted-c);
+  transition: var(--motion-colour);
+}
+
+.ui-datatable__sort-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-strong);
+}
+
+.ui-datatable__sort-btn--active {
+  color: var(--text-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-datatable__row {
+  background-color: var(--surface-card);
+  border-block-end: 0;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.ui-datatable__row:hover {
+  background-color: var(--surface-row-hover);
+}
+
+/* Keyboard: the row holding focus is tinted and ruled at its inline start */
+.ui-datatable__row:focus-within {
+  background-color: var(--surface-row-focus);
+}
+
+.ui-datatable__td:first-child {
+  position: relative;
+}
+
+.ui-datatable__row:focus-within > .ui-datatable__td:first-child::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background-color: var(--focus-ring);
+}
+
+.ui-datatable__td {
+  block-size: var(--table-row);
+  padding-block: 0;
+  padding-inline: var(--table-cell-inline);
+  border-block-end: 1px solid var(--line-hairline);
+  font-size: var(--type-small);
+  line-height: var(--type-small-lh);
+  color: var(--text-default);
+}
+
+.ui-datatable__row:last-child > .ui-datatable__td {
+  border-block-end: 0;
+}
+
+/* One line, ellipsis, full text on hover (DataTable sets the title) */
+.ui-datatable__cell-text {
+  max-inline-size: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-datatable__cell-text > :is(a, span, div) {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-datatable__cell--free .ui-datatable__cell-text {
+  max-inline-size: none;
+  overflow: visible;
+}
+
+/* Figures: the cell is an LTR run aligned to its end in either page
+   direction, so units sit under units. Only the cell's content takes the
+   direction; the column keeps its place in the RTL table. The header label
+   keeps its own script direction through plaintext bidi. */
+.ui-datatable__cell--numeric {
+  direction: ltr;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-datatable__cell--numeric .ui-datatable__th-text {
+  unicode-bidi: plaintext;
+}
+
+.ui-datatable__cell--numeric .ui-datatable__sort-btn {
+  margin-inline-start: 0;
+}
+
+.ui-datatable__cell--end .ui-datatable__cell-text {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Skeleton rows: the real row's height and padding, so nothing moves */
+.ui-datatable__row--skeleton:hover {
+  background-color: var(--surface-card);
+}
+
+.ui-datatable__skeleton {
+  display: inline-block;
+  block-size: 0.75rem;
+  vertical-align: middle;
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-skeleton);
+  animation: servexa-pulse 1.4s ease-in-out infinite;
+}
+
+.ui-datatable__empty-cell {
+  padding-block: var(--space-10);
+}
+
+.ui-datatable__pagination {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  background-color: var(--surface-card);
+  border-block-start: 1px solid var(--line-hairline);
+}
+
+.ui-datatable__page-info {
+  font-size: var(--type-caption);
+  font-weight: var(--weight-regular);
+  color: var(--text-muted-c);
+}
+
+.ui-datatable__next {
+  flex-direction: row-reverse;
+}
+
+/* Cells that are figures inside list screens */
+.portal-figure-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Links inside tables and detail rows ------------------------------------ */
+.portal-entity-cell__link {
+  color: var(--text-strong);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.portal-entity-cell__link:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.portal-cell-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Empty and error states: "nothing yet", never "broken" -------------------- */
+.portal-module-empty,
+.portal-users-empty {
+  gap: var(--space-2);
+  padding-block: var(--space-10);
+}
+
+.portal-module-empty__icon,
+.portal-users-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-sunken);
+  color: var(--text-muted-c);
+}
+
+.portal-module-empty__icon--danger,
+.portal-users-empty__icon--danger {
+  background-color: var(--status-danger-surface);
+  color: var(--status-danger-text);
+}
+
+.portal-module-empty__title,
+.portal-users-empty__title {
+  font-size: var(--type-title-sm);
+  line-height: var(--type-title-sm-lh);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.portal-module-empty__description,
+.portal-users-empty__description {
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  color: var(--text-muted-c);
+}
+
+/* Alerts ----------------------------------------------------------------- */
+.portal-alert {
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+}
+
+.portal-alert--error {
+  background-color: var(--status-danger-surface);
+  border-color: var(--status-danger-line);
+  color: var(--status-danger-text);
+}
+
+.portal-alert--success {
+  background-color: var(--status-success-surface);
+  border-color: var(--status-success-line);
+  color: var(--status-success-text);
+}
+
+.portal-alert--warning {
+  background-color: var(--status-warning-surface);
+  border-color: var(--status-warning-line);
+  color: var(--status-warning-text);
+}
+
+/* Skeleton --------------------------------------------------------------- */
+.ui-skeleton {
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-skeleton);
+}
+
+/* Notifications bell (portal's own, on Button) ---------------------------- */
+.portal-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.portal-bell__badge {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding-inline: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--action-danger-bg);
+  color: var(--action-danger-fg);
+  box-shadow: 0 0 0 2px var(--surface-card);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.portal-notif__footer {
+  padding: var(--space-1);
+  border-block-start: 1px solid var(--line-hairline);
+}
+
+.portal-locale-toggle {
+  font-size: var(--type-small);
+  font-weight: var(--weight-semibold);
+}
+
+/* Toolbars on list screens ----------------------------------------------- */
+.portal-contracts-toolbar,
+.portal-devices-toolbar,
+.portal-customers-toolbar,
+.portal-users-toolbar,
+.portal-visits-toolbar {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.portal-import-filters__count {
+  color: var(--text-muted-c);
+  font-weight: var(--weight-regular);
+}
+
+.ui-button[aria-pressed='true'] .portal-import-filters__count {
+  color: inherit;
+}
+
+/* Motion: colour only. The shared toast and switch animate position for the
+   phone app's gestures; on the desktop they change without moving. */
+.sx-toast {
+  animation: none;
+  transition: var(--motion-colour);
+}
+
+.notif-toggle input::after {
+  transition: none;
+}
+
+/* Coverage: type, then a certificate's number in the muted voice */
+/* Inline, not flex, so a truncated cell still ends in an ellipsis */
+.portal-coverage__number {
+  margin-inline-start: var(--space-2);
+  color: var(--text-muted-c);
+  font-size: var(--type-small);
+}
+
+/* Lightbox caption: the file name, then who uploaded it, on two lines */
+.ui-lightbox__caption {
+  white-space: pre-line;
+}
+
+/* A label that leads with an icon keeps the two apart */
+.ui-field__label:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

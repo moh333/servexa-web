@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Edit3,
   KeyRound,
-  MoreHorizontal,
   Plus,
   Power,
   RefreshCw,
@@ -28,6 +27,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
 } from '@servexa/shared';
+import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { UserActionDialog } from '../components/UserActionDialog';
 import { UserFormModal } from '../components/UserFormModal';
 import { useUserMutations } from '../hooks/useUserMutations';
@@ -307,6 +307,7 @@ export function UsersList() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: t.portal.users.columns.actions,
       align: 'end',
       width: '88px',
@@ -314,94 +315,68 @@ export function UsersList() {
       render: (row) => {
         const isOpen = openMenuUserId === row.id;
         return (
-          <div
-            ref={isOpen ? menuContainerRef : undefined}
-            className="portal-row-actions"
+          <RowMenu
+            open={isOpen}
+            label={t.portal.users.actions.menuAria}
+            containerRef={isOpen ? menuContainerRef : undefined}
+            onToggle={() =>
+              setOpenMenuUserId((prev) => (prev === row.id ? null : row.id))
+            }
           >
-            <button
-              type="button"
-              className="portal-row-actions__trigger"
-              aria-label={t.portal.users.actions.menuAria}
-              aria-expanded={isOpen}
-              aria-haspopup="menu"
-              onClick={() =>
-                setOpenMenuUserId((prev) => (prev === row.id ? null : row.id))
-              }
+            <MenuItem
+              icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => handleOpenEdit(row)}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} />
-            </button>
+              {t.portal.users.actions.edit}
+            </MenuItem>
 
-            {isOpen ? (
-              <div className="portal-row-actions__menu" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => handleOpenEdit(row)}
-                >
-                  <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.users.actions.edit}</span>
-                </button>
+            <MenuItem
+              icon={<Power size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => {
+                setOpenMenuUserId(null);
+                clearMutationError();
+                setPendingAction({
+                  type: row.is_active ? 'deactivate' : 'activate',
+                  user: row,
+                });
+              }}
+            >
+              {row.is_active
+                ? t.portal.users.actions.deactivate
+                : t.portal.users.actions.activate}
+            </MenuItem>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => {
-                    setOpenMenuUserId(null);
-                    clearMutationError();
-                    setPendingAction({
-                      type: row.is_active ? 'deactivate' : 'activate',
-                      user: row,
-                    });
-                  }}
-                >
-                  <Power size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    {row.is_active
-                      ? t.portal.users.actions.deactivate
-                      : t.portal.users.actions.activate}
-                  </span>
-                </button>
+            <MenuItem
+              icon={<KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => {
+                setOpenMenuUserId(null);
+                clearMutationError();
+                setPendingAction({
+                  type: 'reset_password',
+                  user: row,
+                });
+              }}
+            >
+              {t.portal.users.actions.resetPassword}
+            </MenuItem>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => {
-                    setOpenMenuUserId(null);
-                    clearMutationError();
-                    setPendingAction({
-                      type: 'reset_password',
-                      user: row,
-                    });
-                  }}
-                >
-                  <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.users.actions.resetPassword}</span>
-                </button>
+            <MenuSeparator />
 
-                <div className="portal-user-menu__divider" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item portal-row-actions__item--danger"
-                  onClick={() => {
-                    setOpenMenuUserId(null);
-                    clearMutationError();
-                    setPendingAction({
-                      type: 'delete',
-                      user: row,
-                    });
-                  }}
-                >
-                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.users.actions.delete}</span>
-                </button>
-              </div>
-            ) : null}
-          </div>
+            <MenuItem
+              tone="danger"
+              icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => {
+                setOpenMenuUserId(null);
+                clearMutationError();
+                setPendingAction({
+                  type: 'delete',
+                  user: row,
+                });
+              }}
+            >
+              {t.portal.users.actions.delete}
+            </MenuItem>
+          </RowMenu>
         );
       },
     },
@@ -512,18 +487,18 @@ export function UsersList() {
           ).map((opt) => {
             const isSelected = activeFilter === opt.value;
             return (
-              <button
+              <Button
                 key={opt.value || 'all'}
-                type="button"
-                aria-pressed={isSelected}
-                className={`portal-status-toggle__btn ${isSelected ? 'portal-status-toggle__btn--active' : ''}`.trim()}
+                variant="ghost"
+                size="sm"
+                pressed={isSelected}
                 onClick={() => {
                   setActiveFilter(opt.value);
                   setPage(1);
                 }}
               >
                 {opt.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -615,6 +590,11 @@ export function UsersList() {
         title={dialogConfig?.title ?? ''}
         message={dialogConfig?.message ?? ''}
         confirmLabel={dialogConfig?.confirmLabel ?? ''}
+        tone={
+          pendingAction?.type === 'deactivate' || pendingAction?.type === 'delete'
+            ? 'danger'
+            : 'default'
+        }
         loading={acting}
         apiError={pendingAction ? mutationError : null}
         onConfirm={handleConfirmPendingAction}

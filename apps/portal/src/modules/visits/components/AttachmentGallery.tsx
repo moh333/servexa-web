@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImageOff, Trash2 } from 'lucide-react';
 import {
+  Button,
   Lightbox,
   Spinner,
   formatDateTime,
@@ -38,7 +39,7 @@ export function AttachmentGallery({
     src: urls[a.id] ?? '',
     alt: a.original_name,
     caption: a.uploaded_by_name
-      ? `${a.original_name} · ${interpolate(td.uploadedBy, { name: a.uploaded_by_name })}`
+      ? `${a.original_name}\n${interpolate(td.uploadedBy, { name: a.uploaded_by_name })}`
       : a.original_name,
   }));
 
@@ -87,14 +88,15 @@ export function AttachmentGallery({
                 </span>
               </div>
               {onDelete && attachment.can_delete ? (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   className="portal-visit-gallery__delete"
+                  icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
                   onClick={() => onDelete(attachment)}
                   aria-label={`${td.deleteAttachment}: ${attachment.original_name}`}
-                >
-                  <Trash2 size={15} strokeWidth={1.75} />
-                </button>
+                />
               ) : null}
             </li>
           );

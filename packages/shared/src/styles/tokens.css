@@ -302,3 +302,58 @@
     --shadow-nav: 0 -2px 12px rgba(0, 0, 0, 0.5);
   }
 }
+
+/* Moved here from ui.css, avatars.css and notifications.css so every colour
+   lives in a token file. Values unchanged. */
+:root {
+  --lightbox-scrim: rgba(3, 12, 11, 0.88);
+  --lightbox-image-bg: #000000;
+  --lightbox-control: rgba(255, 255, 255, 0.12);
+  --lightbox-control-hover: rgba(255, 255, 255, 0.22);
+  --on-image: #FFFFFF;
+  --on-image-shadow: rgba(0, 0, 0, 0.45);
+  --on-image-ring: rgba(255, 255, 255, 0.35);
+  --text-on-danger: #FFFFFF;
+  --switch-knob: #FFFFFF;
+}
+
+/* ---------------------------------------------------------------------------
+   Engineer identity colours — eight categorical slots, validated for colour-
+   blind separation in light and dark (selected per mode, not flipped).
+   Light-mode slots 2–5 sit below 3:1 on the surface, so identity is always
+   paired with initials or a name, never colour alone.
+   --------------------------------------------------------------------------- */
+:root {
+  --engineer-1: #257de0;
+  --engineer-2: #f47230;
+  --engineer-3: #00b894;
+  --engineer-4: #f2a600;
+  --engineer-5: #ee7fac;
+  --engineer-6: #008a17;
+  --engineer-7: #6a4ce2;
+  --engineer-8: #ec4647;
+}
+
+:root[data-theme='dark'] {
+  --engineer-1: #338ced;
+  --engineer-2: #e76624;
+  --engineer-3: #00a888;
+  --engineer-4: #d28e05;
+  --engineer-5: #e24d8b;
+  --engineer-6: #0aac23;
+  --engineer-7: #9887ef;
+  --engineer-8: #eb6263;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --engineer-1: #338ced;
+    --engineer-2: #e76624;
+    --engineer-3: #00a888;
+    --engineer-4: #d28e05;
+    --engineer-5: #e24d8b;
+    --engineer-6: #0aac23;
+    --engineer-7: #9887ef;
+    --engineer-8: #eb6263;
+  }
+}

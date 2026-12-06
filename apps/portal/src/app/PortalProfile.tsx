@@ -10,6 +10,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import {
+  buttonClassName,
   AvatarEditor,
   Button,
   Card,
@@ -105,7 +106,7 @@ export function PortalProfile() {
         <div>
           <h1 className="portal-page-header__title">{t.more.profile}</h1>
         </div>
-        <Link to="/profile/password" className="portal-header-link-btn">
+        <Link to="/profile/password" className={buttonClassName({ variant: 'secondary' })}>
           <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>{t.more.changePassword}</span>
         </Link>
@@ -404,7 +405,7 @@ export function PortalChangePassword() {
               <CheckCircle2 size={20} strokeWidth={1.75} />
               <span>{successMessage}</span>
             </div>
-            <Link to="/profile" className="portal-header-link-btn">
+            <Link to="/profile" className={buttonClassName({ variant: 'secondary' })}>
               <span>{t.more.profile}</span>
             </Link>
           </div>

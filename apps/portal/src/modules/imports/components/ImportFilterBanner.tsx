@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FileSpreadsheet, X } from 'lucide-react';
-import { formatNumber, interpolate, useLocale } from '@servexa/shared';
+import { Button, formatNumber, interpolate, useLocale } from '@servexa/shared';
 import '../imports.css';
 
 /** Above a list filtered to one import's records, with a way back to the full list. */
@@ -21,10 +21,15 @@ export function ImportFilterBanner({
       <Link to={`/imports/${importId}`} className="portal-import-filter__link">
         {ti.filterBannerOpen}
       </Link>
-      <button type="button" className="portal-import-filter__clear" onClick={onClear}>
-        <X size={14} strokeWidth={2} aria-hidden="true" />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="portal-import-filter__clear"
+        icon={<X size={14} strokeWidth={2} aria-hidden="true" />}
+        onClick={onClear}
+      >
         {ti.filterBannerClear}
-      </button>
+      </Button>
     </div>
   );
 }

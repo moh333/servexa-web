@@ -16,61 +16,6 @@
   }
 }
 
-.portal-warranty-summary__segment {
-  --segment-accent: var(--color-text-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--segment-accent);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.portal-warranty-summary__segment:hover {
-  background: var(--surface-subtle);
-}
-
-.portal-warranty-summary__segment:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.portal-warranty-summary__segment.is-selected {
-  border-color: var(--segment-accent);
-  box-shadow: inset 0 0 0 1px var(--segment-accent);
-}
-
-.portal-warranty-summary__segment--expired {
-  --segment-accent: var(--color-danger);
-}
-
-.portal-warranty-summary__segment--expiring {
-  --segment-accent: var(--color-warning);
-}
-
-.portal-warranty-summary__segment--active {
-  --segment-accent: var(--accent-green-fg);
-}
-
-.portal-warranty-summary__count {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.portal-warranty-summary__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 .portal-warranty-renew {
   white-space: nowrap;
 }

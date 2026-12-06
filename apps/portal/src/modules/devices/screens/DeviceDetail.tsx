@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   ConfirmDialog,
@@ -17,7 +18,6 @@ import {
   PageHeader,
   Spinner,
   StatusBadge,
-  formatCoverage,
   formatDate,
   interpolate,
   useLocale,
@@ -35,6 +35,7 @@ import type {
   DeviceVisit,
 } from '../types';
 import '../devices.css';
+import { Coverage } from '../../../ui/Coverage';
 
 export function DeviceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -78,7 +79,7 @@ export function DeviceDetail() {
           {error || t.portal.devices.detailLoadFailed}
         </p>
         <div className="portal-detail-error-actions">
-          <Link to="/devices" className="portal-header-link-btn">
+          <Link to="/devices" className={buttonClassName({ variant: 'secondary' })}>
             <BackIcon size={16} strokeWidth={1.75} />
             <span>{t.portal.devices.backToDevices}</span>
           </Link>
@@ -133,7 +134,7 @@ export function DeviceDetail() {
         key: 'coverage_type',
         header: t.portal.contracts.columns.coverageType,
         sortable: false,
-        render: (row) => <span>{formatCoverage(row)}</span>,
+        render: (row) => <Coverage coverage={row} />,
       },
       {
         key: 'starts_at',
@@ -333,7 +334,7 @@ export function DeviceDetail() {
                 {t.portal.contracts.columns.coverageType}
               </span>
               <span className="portal-detail-meta-item__value">
-                {formatCoverage(device.active_contract)}
+                <Coverage coverage={device.active_contract} />
               </span>
             </div>
             <div className="portal-detail-meta-item">
@@ -403,6 +404,7 @@ export function DeviceDetail() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={deleteOpen}
         title={t.portal.devices.actions.confirmDeleteTitle}
         message={interpolate(t.portal.devices.actions.confirmDeleteMessage, {

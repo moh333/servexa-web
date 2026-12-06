@@ -156,15 +156,15 @@ export function RoleEditorModal({ role, groups, onSaved, onClose }: RoleEditorMo
           <h2 id={titleId} className="portal-modal__title">
             {role ? `${tr.edit}: ${role.name}` : tr.add}
           </h2>
-          <button
-            type="button"
-            className="portal-modal__close"
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
             disabled={saving}
             onClick={onClose}
             aria-label={t.controls.closeSheet}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          />
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
@@ -263,11 +263,11 @@ export function RoleEditorModal({ role, groups, onSaved, onClose }: RoleEditorMo
           </div>
 
           <footer className="portal-modal__footer">
-            <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
+            <Button size="lg" type="button" variant="ghost" disabled={saving} onClick={onClose}>
               {tr.cancel}
             </Button>
             {readOnly ? null : (
-              <Button type="submit" variant="primary" loading={saving}>
+              <Button size="lg" type="submit" variant="primary" loading={saving}>
                 {saving ? tr.saving : tr.save}
               </Button>
             )}

@@ -1,0 +1,461 @@
+/*
+ * Servexa Portal design tokens. This is the only file in the portal where a
+ * colour literal may appear (scripts/check-portal-colors.mjs enforces it).
+ *
+ * Three layers:
+ *   1. Primitives: the fixed brand values and the ramps extended from them.
+ *      Named for what they are.
+ *   2. Semantic tokens: named for what they do, with each value chosen for
+ *      light and for dark separately via light-dark().
+ *   3. Compatibility: the token names the shared components and older module
+ *      CSS already read, re-pointed at the semantic layer.
+ *
+ * The theme comes from color-scheme: the system preference by default, or a
+ * forced theme from <html data-theme>. Every ratio quoted below was measured
+ * with the WCAG 2.x relative-luminance formula; see
+ * docs/design/portal-visual-pass.md for the full table.
+ */
+
+/* --------------------------------------------------------------------------
+   1. Primitives
+   -------------------------------------------------------------------------- */
+:root {
+  /* Brand: fixed values, never edited */
+  --brand-forest: #205947;  /* Action Forest */
+  --brand-teal: #20B5A4;    /* Servexa Teal */
+  --brand-ink: #153B3A;     /* Clinical Ink */
+  --brand-slate: #526E6B;   /* Slate Teal */
+  --brand-mist: #B9D1CE;    /* Mist Teal */
+  --brand-pine: #103A38;    /* Deep Pine */
+  --brand-canvas: #F7F8FA;  /* Clinical Canvas */
+
+  /* Forest: action fills in light */
+  --forest-strong: #1A4A3B;
+  --forest-deeper: #143A2E;
+  --forest-tint: #E6EFEC;
+  --forest-tint-strong: #D3E3DE;
+
+  /* Teal: action fills and chart in dark, chart in light */
+  --teal-deep: #17897C;
+  --teal-bright: #3CC6B5;
+  --teal-pressed: #1A9E8F;
+  --teal-chart-dark: #2EC4B2;
+  --teal-glow: #6FDCCD;
+  --teal-tint-dark: #133A35;
+  --teal-tint-dark-strong: #18463F;
+
+  /* Mist: the light neutral ramp, tinted toward the brand teal */
+  --white: #FFFFFF;
+  --mist-50: #F0F3F3;
+  --mist-100: #E8EEED;
+  --mist-150: #DCE4E3;
+  --mist-200: #C9D5D3;
+  --mist-400: #869B98;
+  --slate-500: #6B8380;
+
+  /* Pine: the dark surface ramp. Low saturation, for long sessions. */
+  --pine-night: #0B1918;
+  --pine-well: #0D1D1B;
+  --pine-base: #10221F;
+  --pine-control: #142926;
+  --pine-raised: #172D2A;
+  --pine-hover: #1B3330;
+  --pine-line: #223936;
+  --pine-line-strong: #34504D;
+  --pine-rim: #3E5B58;
+  --pine-text: #E3ECEA;
+  --pine-text-muted: #9AB0AD;
+  --pine-text-subtle: #7F9794;
+  --pine-chart-slate: #5A7774;
+
+  /* Red: danger. Light and dark picked separately, not derived. */
+  --red-700: #B42318;
+  --red-800: #991B13;
+  --red-900: #7F1710;
+  --red-50: #FDEDEB;
+  --red-150: #F4C7C2;
+  --red-coral: #E5675C;
+  --red-coral-hover: #EC7F75;
+  --red-coral-active: #D9554A;
+  --red-salmon: #FF9C92;
+  --red-ink: #1A0605;
+  --red-night: #3A1714;
+  --red-night-line: #6A2B25;
+
+  /* Amber: warning and "this week" urgency */
+  --amber-800: #8A4A00;
+  --amber-600: #C27400;
+  --amber-50: #FFF4E2;
+  --amber-150: #F2D29E;
+  --amber-glow: #F2B661;
+  --amber-mark-dark: #E0A040;
+  --amber-night: #30230F;
+  --amber-night-line: #5E4520;
+
+  /* Green: completion only. Never the primary action. */
+  --green-800: #17653F;
+  --green-700: #1D7A4D;
+  --green-50: #E5F4EB;
+  --green-100: #D4ECDD;
+  --green-150: #A9D6B9;
+  --green-glow: #7FD6A4;
+  --green-night: #123524;
+  --green-night-hover: #17422D;
+  --green-night-line: #2A5E41;
+
+  /* Shadow ink */
+  --shadow-ink-light: rgba(16, 58, 56, 0.08);
+  --shadow-ink-light-strong: rgba(16, 58, 56, 0.16);
+  --shadow-ink-dark: rgba(0, 0, 0, 0.45);
+  --shadow-ink-dark-strong: rgba(0, 0, 0, 0.6);
+  --scrim-light: rgba(16, 58, 56, 0.42);
+  --scrim-dark: rgba(3, 10, 9, 0.72);
+
+  /* Engineer identity: eight categorical slots validated for colour-blind
+     separation, picked per theme. Light slots 2-5 sit below 3:1 on the card,
+     so identity always comes with initials or a name. */
+  --eng-1-light: #257DE0; --eng-1-dark: #338CED;
+  --eng-2-light: #F47230; --eng-2-dark: #E76624;
+  --eng-3-light: #00B894; --eng-3-dark: #00A888;
+  --eng-4-light: #F2A600; --eng-4-dark: #D28E05;
+  --eng-5-light: #EE7FAC; --eng-5-dark: #E24D8B;
+  --eng-6-light: #008A17; --eng-6-dark: #0AAC23;
+  --eng-7-light: #6A4CE2; --eng-7-dark: #9887EF;
+  --eng-8-light: #EC4647; --eng-8-dark: #EB6263;
+
+  /* Lightbox: always dark, whatever the theme */
+  --lightbox-scrim: rgba(3, 12, 11, 0.88);
+  --lightbox-image-bg: #000000;
+  --lightbox-control: rgba(255, 255, 255, 0.12);
+  --lightbox-control-hover: rgba(255, 255, 255, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   Theme selection
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   2. Semantic tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Surfaces, in order of height */
+  --surface-page: light-dark(var(--brand-canvas), var(--pine-night));
+  --surface-sunken: light-dark(var(--mist-50), var(--pine-well));    /* table header, dialog footer */
+  --surface-card: light-dark(var(--white), var(--pine-base));
+  --surface-control: light-dark(var(--white), var(--pine-control));  /* inputs, selects */
+  --surface-raised: light-dark(var(--white), var(--pine-raised));    /* popovers, dialogs */
+  --surface-hover: light-dark(var(--mist-50), var(--pine-hover));
+  --surface-row-hover: light-dark(var(--mist-50), var(--pine-control));
+  --surface-row-focus: light-dark(var(--forest-tint), var(--teal-tint-dark));
+  --surface-selected: light-dark(var(--forest-tint), var(--teal-tint-dark));
+  --surface-skeleton: light-dark(var(--mist-100), var(--pine-hover));
+  --surface-scrim: light-dark(var(--scrim-light), var(--scrim-dark));
+
+  /* Text. Ratios: on card / on page */
+  --text-strong: light-dark(var(--brand-ink), var(--pine-text));        /* 12.22/11.50 · 13.74/14.96 */
+  --text-default: light-dark(var(--brand-ink), var(--pine-text));
+  --text-muted-c: light-dark(var(--brand-slate), var(--pine-text-muted)); /* 5.52/5.20 · 7.23/7.88 */
+  --text-subtle: light-dark(var(--slate-500), var(--pine-text-subtle));  /* 4.05 · 5.32: large or non-essential text only */
+  --text-link: light-dark(var(--brand-forest), var(--teal-glow));
+  --text-on-fill: light-dark(var(--white), var(--pine-night));
+
+  /* Lines */
+  --line-hairline: light-dark(var(--mist-150), var(--pine-line));
+  --line-strong: light-dark(var(--mist-200), var(--pine-line-strong));
+  --line-control: light-dark(var(--mist-400), var(--pine-rim));         /* 2.79 · 2.24 on card */
+
+  /* Focus: 2px ring, 2px offset. On page / card / raised / sunken:
+     light 7.66 / 8.14 / 8.14 / 7.29, dark 10.97 / 10.07 / 8.85 / 10.59 */
+  --focus-ring: light-dark(var(--brand-forest), var(--teal-glow));
+
+  /* Actions: primary. Label on fill: light 8.14, dark 7.04. */
+  --action-primary-bg: light-dark(var(--brand-forest), var(--brand-teal));
+  --action-primary-bg-hover: light-dark(var(--forest-strong), var(--teal-bright));
+  --action-primary-bg-active: light-dark(var(--forest-deeper), var(--teal-pressed));
+  --action-primary-fg: light-dark(var(--white), var(--pine-night));
+
+  /* Actions: secondary */
+  --action-secondary-bg: light-dark(var(--white), var(--pine-control));
+  --action-secondary-bg-hover: light-dark(var(--mist-50), var(--pine-hover));
+  --action-secondary-bg-active: light-dark(var(--mist-100), var(--pine-line));
+  --action-secondary-fg: light-dark(var(--brand-ink), var(--pine-text));
+  --action-secondary-line: light-dark(var(--mist-400), var(--pine-rim));
+  --action-secondary-line-hover: light-dark(var(--brand-slate), var(--pine-text-subtle));
+
+  /* Actions: ghost */
+  --action-ghost-fg: light-dark(var(--brand-forest), var(--teal-glow));
+  --action-ghost-fg-quiet: light-dark(var(--brand-slate), var(--pine-text-muted));
+  --action-ghost-bg-hover: light-dark(var(--forest-tint), var(--teal-tint-dark));
+  --action-ghost-bg-active: light-dark(var(--forest-tint-strong), var(--teal-tint-dark-strong));
+
+  /* Actions: danger. Label on fill: light 6.57, dark 5.99.
+     Fill against card: light 6.57, dark 5.06; against dialog: dark 4.45. */
+  --action-danger-bg: light-dark(var(--red-700), var(--red-coral));
+  --action-danger-bg-hover: light-dark(var(--red-800), var(--red-coral-hover));
+  --action-danger-bg-active: light-dark(var(--red-900), var(--red-coral-active));
+  --action-danger-fg: light-dark(var(--white), var(--red-ink));
+
+  /* Actions: success (completion). Label on fill: light 6.22, dark 7.73. */
+  --action-success-bg: light-dark(var(--green-50), var(--green-night));
+  --action-success-bg-hover: light-dark(var(--green-100), var(--green-night-hover));
+  --action-success-bg-active: light-dark(var(--green-150), var(--green-night-line));
+  --action-success-fg: light-dark(var(--green-800), var(--green-glow));
+  --action-success-line: light-dark(var(--green-150), var(--green-night-line));
+
+  /* Disabled: same for every variant */
+  --action-disabled-bg: light-dark(var(--mist-50), var(--pine-control));
+  --action-disabled-fg: light-dark(var(--slate-500), var(--pine-text-subtle));
+  --action-disabled-line: light-dark(var(--mist-150), var(--pine-line));
+
+  /* Status: text / surface / line / mark (mark = graphical, >= 3:1 on card) */
+  --status-danger-text: light-dark(var(--red-700), var(--red-salmon));       /* 6.57 · 8.20 */
+  --status-danger-surface: light-dark(var(--red-50), var(--red-night));      /* text on it 5.79 · 7.94 */
+  --status-danger-line: light-dark(var(--red-150), var(--red-night-line));
+  --status-danger-mark: light-dark(var(--red-700), var(--red-coral));
+
+  --status-warning-text: light-dark(var(--amber-800), var(--amber-glow));    /* 6.86 · 9.16 */
+  --status-warning-surface: light-dark(var(--amber-50), var(--amber-night)); /* 6.30 · 8.48 */
+  --status-warning-line: light-dark(var(--amber-150), var(--amber-night-line));
+  --status-warning-mark: light-dark(var(--amber-600), var(--amber-mark-dark)); /* 3.63 · 7.30 */
+
+  --status-success-text: light-dark(var(--green-800), var(--green-glow));    /* 7.07 · 9.49 */
+  --status-success-surface: light-dark(var(--green-50), var(--green-night));
+  --status-success-line: light-dark(var(--green-150), var(--green-night-line));
+  --status-success-mark: light-dark(var(--green-700), var(--green-glow));
+
+  --status-active-text: light-dark(var(--brand-forest), var(--teal-glow));
+  --status-active-surface: light-dark(var(--forest-tint), var(--teal-tint-dark));
+  --status-active-line: light-dark(var(--forest-tint-strong), var(--teal-tint-dark-strong));
+  --status-active-mark: light-dark(var(--teal-deep), var(--teal-chart-dark));
+
+  --status-neutral-text: light-dark(var(--brand-slate), var(--pine-text-muted));
+  --status-neutral-surface: light-dark(var(--mist-50), var(--pine-control));
+  --status-neutral-line: light-dark(var(--mist-150), var(--pine-line-strong));
+  --status-neutral-mark: light-dark(var(--mist-400), var(--pine-rim));
+
+  /* The attention band: the only tinted container on the page */
+  --attention-surface: light-dark(var(--white), var(--pine-base));
+  --attention-rule: light-dark(var(--red-700), var(--red-coral));
+
+  /* Chart. Preventive on card 4.28 · 7.60; corrective 12.22 · 3.40;
+     between them 2.85 · 2.23, plus position (above / below the baseline). */
+  --chart-preventive: light-dark(var(--teal-deep), var(--teal-chart-dark));
+  --chart-corrective: light-dark(var(--brand-ink), var(--pine-chart-slate));
+  --chart-grid: light-dark(var(--mist-150), var(--pine-line));
+  --chart-baseline: light-dark(var(--brand-slate), var(--pine-text-subtle));
+
+  --engineer-1: light-dark(var(--eng-1-light), var(--eng-1-dark));
+  --engineer-2: light-dark(var(--eng-2-light), var(--eng-2-dark));
+  --engineer-3: light-dark(var(--eng-3-light), var(--eng-3-dark));
+  --engineer-4: light-dark(var(--eng-4-light), var(--eng-4-dark));
+  --engineer-5: light-dark(var(--eng-5-light), var(--eng-5-dark));
+  --engineer-6: light-dark(var(--eng-6-light), var(--eng-6-dark));
+  --engineer-7: light-dark(var(--eng-7-light), var(--eng-7-dark));
+  --engineer-8: light-dark(var(--eng-8-light), var(--eng-8-dark));
+
+  --on-image: var(--white);
+  --text-on-danger: var(--action-danger-fg);
+  --switch-knob: var(--white);
+  --on-image-shadow: rgba(0, 0, 0, 0.45);
+  --on-image-ring: rgba(255, 255, 255, 0.35);
+
+  /* Elevation: only things that float get a shadow */
+  --elevation-popover:
+    0 1px 2px light-dark(var(--shadow-ink-light), var(--shadow-ink-dark)),
+    0 6px 16px light-dark(var(--shadow-ink-light), var(--shadow-ink-dark));
+  --elevation-dialog:
+    0 2px 6px light-dark(var(--shadow-ink-light), var(--shadow-ink-dark)),
+    0 24px 48px light-dark(var(--shadow-ink-light-strong), var(--shadow-ink-dark-strong));
+  --elevation-bar: 0 -1px 0 light-dark(var(--mist-150), var(--pine-line));
+
+  /* Shape */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-dialog: 12px;
+
+  /* Motion: colour only, never layout */
+  --motion-fast: 150ms;
+  --motion-colour:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    outline-color var(--motion-fast) ease;
+
+  /* Controls */
+  --control-sm: 32px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --hit-min: 36px;
+  --table-row: 44px;
+  --table-cell-inline: 0.625rem;
+}
+
+/* --------------------------------------------------------------------------
+   Type: one set of names, two scales. Latin first, Arabic swaps in by :lang.
+   Arabic glyphs read about a size smaller than Latin at the same nominal
+   size and need more room for dots and descenders, so text steps grow by
+   1px and every line height grows. Figures stay the same size (digits are
+   Latin in both locales) and only gain line height.
+   -------------------------------------------------------------------------- */
+:root {
+  --font-latin: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans', 'Noto Sans Arabic', Tahoma, sans-serif;
+  --font-ui: var(--font-latin);
+
+  --type-caption: 0.75rem;   --type-caption-lh: 1rem;
+  --type-small: 0.8125rem;   --type-small-lh: 1.125rem;
+  --type-body: 0.875rem;     --type-body-lh: 1.25rem;
+  --type-body-lg: 1rem;      --type-body-lg-lh: 1.5rem;
+  --type-title-sm: 1rem;     --type-title-sm-lh: 1.375rem;
+  --type-title: 1.25rem;     --type-title-lh: 1.625rem;
+  --type-page: 1.5rem;       --type-page-lh: 1.875rem;
+  --type-figure: 2rem;       --type-figure-lh: 2.25rem;
+  --type-verdict: 1.75rem;   --type-verdict-lh: 2.125rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-figure: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.6;
+}
+
+:root:lang(ar) {
+  --font-ui: var(--font-arabic);
+
+  --type-caption: 0.8125rem; --type-caption-lh: 1.25rem;
+  --type-small: 0.875rem;    --type-small-lh: 1.375rem;
+  --type-body: 0.9375rem;    --type-body-lh: 1.5rem;
+  --type-body-lg: 1.0625rem; --type-body-lg-lh: 1.75rem;
+  --type-title-sm: 1.0625rem; --type-title-sm-lh: 1.625rem;
+  --type-title: 1.3125rem;   --type-title-lh: 2rem;
+  --type-page: 1.5625rem;    --type-page-lh: 2.25rem;
+  --type-figure: 2rem;       --type-figure-lh: 2.5rem;
+  --type-verdict: 1.75rem;   --type-verdict-lh: 2.625rem;
+
+  /* Plex Arabic Bold closes its counters at small sizes */
+  --weight-figure: 600;
+
+  --leading-tight: 1.45;
+  --leading-normal: 1.65;
+  --leading-relaxed: 1.8;
+}
+
+/* --------------------------------------------------------------------------
+   3. Compatibility: the names shared components and module CSS read
+   -------------------------------------------------------------------------- */
+:root {
+  --surface: var(--surface-card);
+  --surface-subtle: var(--surface-hover);
+  --surface-overlay: var(--surface-scrim);
+
+  --border: var(--line-hairline);
+  --border-subtle: var(--line-hairline);
+  --border-strong: var(--line-strong);
+  --border-focus: var(--focus-ring);
+
+  --color-text: var(--text-default);
+  --color-text-muted: var(--text-muted-c);
+  --text-primary: var(--text-default);
+  --text-secondary: var(--text-muted-c);
+  --text-muted: var(--text-muted-c);
+  --text-inverse: var(--text-on-fill);
+
+  --color-primary: var(--action-ghost-fg);
+  --color-primary-hover: var(--action-primary-bg-hover);
+  --color-primary-active: var(--action-primary-bg-active);
+  --color-primary-subtle: var(--surface-selected);
+  --color-primary-border: var(--status-active-line);
+  --color-on-primary: var(--action-primary-fg);
+  --color-accent: var(--brand-teal);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-danger: var(--status-danger-text);
+  --color-danger-surface: var(--status-danger-surface);
+  --color-danger-bg: var(--status-danger-surface);
+  --color-danger-border: var(--status-danger-line);
+
+  --color-warning: var(--status-warning-text);
+  --color-warning-bg: var(--status-warning-surface);
+  --color-warning-border: var(--status-warning-line);
+
+  --accent-green-fg: var(--status-success-text);
+  --accent-green-bg: var(--status-success-surface);
+  --accent-green-border: var(--status-success-line);
+  --accent-teal-fg: var(--status-active-text);
+  --accent-teal-bg: var(--status-active-surface);
+  --accent-teal-border: var(--status-active-line);
+  --accent-orange-fg: var(--text-default);
+  --accent-orange-bg: var(--status-neutral-surface);
+  --accent-orange-border: var(--status-neutral-line);
+  --accent-amber-fg: var(--status-neutral-text);
+  --accent-amber-bg: var(--status-neutral-surface);
+  --accent-amber-border: var(--status-neutral-line);
+
+  --badge-active-fg: var(--status-active-text);
+  --badge-active-bg: var(--status-active-surface);
+  --badge-active-border: var(--status-active-line);
+  --badge-maintenance-fg: var(--status-warning-text);
+  --badge-maintenance-bg: var(--status-warning-surface);
+  --badge-maintenance-border: var(--status-warning-line);
+  --badge-retired-fg: var(--status-neutral-text);
+  --badge-retired-bg: var(--status-neutral-surface);
+  --badge-retired-border: var(--status-neutral-line);
+  --badge-warranty-fg: var(--status-active-text);
+  --badge-warranty-bg: var(--status-active-surface);
+  --badge-warranty-border: var(--status-active-line);
+
+  --radius-xs: 4px;
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-dialog);
+  --radius-full: 9999px;
+
+  /* Cards no longer cast shadows; only floating layers do */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: var(--elevation-popover);
+  --shadow-lg: var(--elevation-dialog);
+  --shadow-nav: var(--elevation-bar);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --font-sans: var(--font-ui);
+  --text-xs: var(--type-caption);
+  --text-sm: var(--type-small);
+  --text-base: var(--type-body);
+  --text-lg: var(--type-body-lg);
+  --text-xl: var(--type-title);
+  --text-2xl: var(--type-page);
+  --text-3xl: var(--type-figure);
+  --weight-bold: var(--weight-semibold);
+
+  --control-height: var(--control-md);
+  --touch-target-min: var(--hit-min);
+  --container-max-width: 440px;
+  --header-height: 112px;
+  --bottom-nav-height: 68px;
+}

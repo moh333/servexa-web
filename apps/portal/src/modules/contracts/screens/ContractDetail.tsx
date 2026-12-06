@@ -17,6 +17,7 @@ import {
   Unlink,
 } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   ConfirmDialog,
@@ -89,7 +90,7 @@ export function ContractDetail() {
           {error || t.portal.contracts.detailLoadFailed}
         </p>
         <div className="portal-detail-error-actions">
-          <Link to="/contracts" className="portal-header-link-btn">
+          <Link to="/contracts" className={buttonClassName({ variant: 'secondary' })}>
             <BackIcon size={16} strokeWidth={1.75} />
             <span>{t.portal.contracts.backToContracts}</span>
           </Link>
@@ -172,23 +173,24 @@ export function ContractDetail() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: t.portal.common.actions,
       align: 'end',
       width: '140px',
       sortable: false,
       render: (row) =>
         canManage ? (
-          <button
-            type="button"
-            className="portal-detach-btn"
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Unlink size={15} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => {
               clearMutationError();
               setDetachingDevice(row);
             }}
           >
-            <Unlink size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{t.portal.contracts.detail.detachBtn}</span>
-          </button>
+            {t.portal.contracts.detail.detachBtn}
+          </Button>
         ) : null,
     },
   ];
@@ -414,6 +416,7 @@ export function ContractDetail() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(detachingDevice)}
         title={t.portal.contracts.detail.confirmDetachTitle}
         message={

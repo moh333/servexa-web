@@ -19,9 +19,9 @@
   justify-content: center;
   border-radius: var(--radius-full);
   background:
-    radial-gradient(closest-side, rgba(0, 0, 0, 0.45) 82%, transparent 84%),
-    conic-gradient(var(--color-primary) var(--sx-avatar-progress, 0%), rgba(255, 255, 255, 0.35) 0);
-  color: #fff;
+    radial-gradient(closest-side, var(--on-image-shadow) 82%, transparent 84%),
+    conic-gradient(var(--color-primary) var(--sx-avatar-progress, 0%), var(--on-image-ring) 0);
+  color: var(--on-image);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
 }

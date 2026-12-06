@@ -16,26 +16,30 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
-  Menu,
+  Menu as MenuIcon,
+  Monitor,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
   ShieldAlert,
+  Sun,
   User as UserIcon,
   Users,
   X,
 } from 'lucide-react';
 import {
   Avatar,
-  LanguageToggle,
+  Button,
   Logo,
-  ThemeToggle,
   useAuthContext,
   useLocale,
   useRole,
+  useTheme,
   type StaffAbility,
 } from '@servexa/shared';
 import { NotificationsMenu, PushSync } from '../modules/notifications';
+import { Menu, MenuItem, MenuSeparator } from '../ui/Menu';
 import './shell.css';
 
 interface NavItemConfig {
@@ -50,7 +54,8 @@ interface NavItemConfig {
 
 export function PortalShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuthContext();
-  const { t } = useLocale();
+  const { locale, t, toggleLocale } = useLocale();
+  const { theme, cycleTheme } = useTheme();
   const { can } = useRole();
   const navigate = useNavigate();
   const location = useLocation();
@@ -164,6 +169,15 @@ export function PortalShell({ children }: { children: ReactNode }) {
     (item) => (item.abilities ?? []).every((ability) => can(ability)),
   );
 
+  const themeLabel =
+    theme === 'light'
+      ? t.controls.themeLight
+      : theme === 'dark'
+        ? t.controls.themeDark
+        : t.controls.themeSystem;
+  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
+  const themeIcon = <ThemeIcon size={18} strokeWidth={1.75} aria-hidden="true" />;
+
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     await logout();
@@ -178,20 +192,23 @@ export function PortalShell({ children }: { children: ReactNode }) {
       {/* Fixed Topbar */}
       <header className="portal-topbar">
         <div className="portal-topbar__start">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            iconOnly
             className="portal-topbar__hamburger"
+            icon={
+              drawerOpen ? (
+                <X size={20} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <MenuIcon size={20} strokeWidth={1.75} aria-hidden="true" />
+              )
+            }
             onClick={() => setDrawerOpen((prev) => !prev)}
+            aria-expanded={drawerOpen}
             aria-label={
               drawerOpen ? t.portal.nav.closeMenu : t.portal.nav.openMenu
             }
-          >
-            {drawerOpen ? (
-              <X size={20} strokeWidth={1.75} />
-            ) : (
-              <Menu size={20} strokeWidth={1.75} />
-            )}
-          </button>
+          />
 
           <NavLink to="/" className="portal-topbar__logo">
             <Logo height={28} loading="eager" />
@@ -200,12 +217,31 @@ export function PortalShell({ children }: { children: ReactNode }) {
 
         <div className="portal-topbar__end">
           <NotificationsMenu />
-          <ThemeToggle />
-          <LanguageToggle />
+          <Button
+            variant="ghost"
+            iconOnly
+            icon={themeIcon}
+            onClick={cycleTheme}
+            aria-label={themeLabel}
+            title={themeLabel}
+          />
+          <Button
+            variant="ghost"
+            iconOnly
+            className="portal-locale-toggle"
+            icon={
+              <span lang={locale === 'ar' ? 'en' : 'ar'} aria-hidden="true">
+                {t.controls.languageTargetShort}
+              </span>
+            }
+            onClick={toggleLocale}
+            aria-label={t.controls.languageToggleLabel}
+            title={t.controls.languageToggleLabel}
+          />
 
           <div ref={userMenuRef} className="portal-user-menu">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               className="portal-user-menu__trigger"
               onClick={() => setUserMenuOpen((prev) => !prev)}
               aria-expanded={userMenuOpen}
@@ -226,48 +262,37 @@ export function PortalShell({ children }: { children: ReactNode }) {
                 className="portal-user-menu__chevron"
                 aria-hidden="true"
               />
-            </button>
+            </Button>
 
             {userMenuOpen ? (
-              <div className="portal-user-menu__dropdown" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-user-menu__item"
-                  onClick={() => {
+              <Menu className="portal-user-menu__dropdown" label={user?.name}>
+                <MenuItem
+                  icon={<UserIcon size={16} strokeWidth={1.75} />}
+                  onSelect={() => {
                     setUserMenuOpen(false);
                     navigate('/profile');
                   }}
                 >
-                  <UserIcon size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.userMenu.profile}</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-user-menu__item"
-                  onClick={() => {
+                  {t.portal.userMenu.profile}
+                </MenuItem>
+                <MenuItem
+                  icon={<KeyRound size={16} strokeWidth={1.75} />}
+                  onSelect={() => {
                     setUserMenuOpen(false);
                     navigate('/profile/password');
                   }}
                 >
-                  <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.userMenu.changePassword}</span>
-                </button>
-
-                <div className="portal-user-menu__divider" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-user-menu__item portal-user-menu__item--danger"
-                  onClick={handleSignOut}
+                  {t.portal.userMenu.changePassword}
+                </MenuItem>
+                <MenuSeparator />
+                {/* Signing out is not destructive: it gets no danger colour */}
+                <MenuItem
+                  icon={<LogOut size={16} strokeWidth={1.75} />}
+                  onSelect={handleSignOut}
                 >
-                  <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.userMenu.signOut}</span>
-                </button>
-              </div>
+                  {t.portal.userMenu.signOut}
+                </MenuItem>
+              </Menu>
             ) : null}
           </div>
         </div>
@@ -309,9 +334,18 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="portal-sidebar__footer">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              fullWidth
               className="portal-sidebar__collapse-btn"
+              icon={
+                collapsed ? (
+                  <PanelLeftOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={18} strokeWidth={1.75} aria-hidden="true" />
+                )
+              }
               onClick={() => setCollapsed((prev) => !prev)}
               aria-label={
                 collapsed
@@ -324,17 +358,10 @@ export function PortalShell({ children }: { children: ReactNode }) {
                   : t.portal.nav.collapseSidebar
               }
             >
-              {collapsed ? (
-                <PanelLeftOpen size={18} strokeWidth={1.75} />
-              ) : (
-                <PanelLeftClose size={18} strokeWidth={1.75} />
-              )}
-              <span className="portal-sidebar__label">
-                {collapsed
-                  ? t.portal.nav.expandSidebar
-                  : t.portal.nav.collapseSidebar}
-              </span>
-            </button>
+              {collapsed
+                ? t.portal.nav.expandSidebar
+                : t.portal.nav.collapseSidebar}
+            </Button>
           </div>
         </aside>
 

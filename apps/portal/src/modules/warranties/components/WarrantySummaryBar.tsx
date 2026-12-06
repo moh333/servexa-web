@@ -9,6 +9,13 @@ import {
   segmentCount,
   type WarrantySegment,
 } from '../types';
+import { FilterTile } from '../../../ui/FilterTile';
+
+const SEGMENT_TONE = {
+  expired: 'danger',
+  expiring: 'warning',
+  active: 'success',
+} as const;
 
 export interface WarrantySummaryBarProps {
   summary: DeviceWarrantySummary | null;
@@ -41,21 +48,15 @@ export function WarrantySummaryBar({
       {WARRANTY_SEGMENTS.map((segment) => {
         const selected = segment === active;
         return (
-          <button
+          <FilterTile
             key={segment}
-            type="button"
-            className={`portal-warranty-summary__segment portal-warranty-summary__segment--${segment}${
-              selected ? ' is-selected' : ''
-            }`}
-            aria-pressed={selected}
+            tone={segment in SEGMENT_TONE ? SEGMENT_TONE[segment as keyof typeof SEGMENT_TONE] : 'neutral'}
+            pressed={selected}
             title={tw.segmentHints[segment]}
-            onClick={() => onSelect(segment)}
-          >
-            <span className="portal-warranty-summary__count">
-              {summary ? formatNumber(segmentCount(summary, segment), locale) : '—'}
-            </span>
-            <span className="portal-warranty-summary__label">{label(segment)}</span>
-          </button>
+            count={summary ? formatNumber(segmentCount(summary, segment), locale) : '—'}
+            label={label(segment)}
+            onToggle={() => onSelect(segment)}
+          />
         );
       })}
     </div>

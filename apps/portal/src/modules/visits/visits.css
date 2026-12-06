@@ -29,38 +29,6 @@
   min-inline-size: 150px;
 }
 
-/* Small square icon button */
-.portal-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--control-height);
-  block-size: var(--control-height);
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background-color: var(--surface);
-  color: var(--color-text);
-  transition: background-color 150ms ease;
-}
-
-.portal-icon-btn:hover {
-  background-color: var(--surface-subtle);
-}
-
-.portal-icon-btn:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.portal-icon-btn--sm {
-  inline-size: 32px;
-  block-size: 32px;
-  border-color: transparent;
-  background-color: transparent;
-  color: var(--color-text-muted);
-}
-
 /* List cells */
 .portal-visit-when {
   display: flex;
@@ -672,22 +640,6 @@
   color: var(--color-text-muted);
 }
 
-.portal-visit-gallery__delete {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border-radius: var(--radius-full);
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--color-danger);
-  box-shadow: var(--shadow-xs);
-}
-
 /* Bulk schedule */
 .portal-bulk-layout {
   display: grid;
@@ -785,31 +737,6 @@
   color: var(--color-danger);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-}
-
-.portal-toggle-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  block-size: var(--control-height);
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background-color: var(--surface);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.portal-toggle-chip--active {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
-}
-
-.portal-toggle-chip:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 
 .portal-count-badge--warning {

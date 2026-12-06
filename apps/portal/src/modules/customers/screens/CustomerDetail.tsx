@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   DataTable,
@@ -23,7 +24,6 @@ import {
   StatusBadge,
   Tabs,
   apiError,
-  formatCoverage,
   formatDate,
   formatNumber,
   useLocale,
@@ -48,6 +48,7 @@ import type {
   CustomerTabVisit,
 } from '../types';
 import '../customers.css';
+import { Coverage } from '../../../ui/Coverage';
 
 type CustomerDetailTabKey = 'contracts' | 'devices' | 'visits';
 
@@ -130,7 +131,7 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
           {error || t.portal.customers.detailLoadFailed}
         </p>
         <div className="portal-detail-error-actions">
-          <Link to="/customers" className="portal-header-link-btn">
+          <Link to="/customers" className={buttonClassName({ variant: 'secondary' })}>
             <BackIcon size={16} strokeWidth={1.75} />
             <span>{t.portal.customers.backToCustomers}</span>
           </Link>
@@ -188,7 +189,7 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
     {
       key: 'coverage_type',
       header: t.portal.contracts.columns.coverageType,
-      render: (row) => <span>{formatCoverage(row)}</span>,
+      render: (row) => <Coverage coverage={row} />,
     },
     {
       key: 'starts_at',
@@ -208,9 +209,9 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
     {
       key: 'device_count',
       header: t.portal.contracts.columns.deviceCount,
-      align: 'center',
+      numeric: true,
       render: (row) => (
-        <span className="portal-count-badge">
+        <span className="portal-figure-cell">
           {formatNumber(row.device_ids?.length ?? 0, locale)}
         </span>
       ),

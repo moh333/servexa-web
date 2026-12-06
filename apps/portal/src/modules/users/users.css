@@ -33,35 +33,6 @@
   border-radius: var(--radius-md);
 }
 
-.portal-status-toggle__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 38px;
-  padding-block: var(--space-1);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.portal-status-toggle__btn:hover {
-  color: var(--color-text);
-}
-
-.portal-status-toggle__btn--active {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.portal-status-toggle__btn--active:hover {
-  color: var(--color-on-primary);
-}
-
 /* Table cell helpers */
 .portal-user-cell {
   display: flex;
@@ -116,13 +87,6 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
-}
-
-/* Row Actions Dropdown */
-.portal-row-actions {
-  position: relative;
-  display: inline-flex;
-  justify-content: flex-end;
 }
 
 .portal-row-actions__trigger {
@@ -198,17 +162,6 @@
   padding-inline: var(--space-5);
 }
 
-.portal-users-empty__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 52px;
-  block-size: 52px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
-}
-
 .portal-users-empty__icon--danger {
   background-color: var(--color-danger-surface);
   color: var(--color-danger);
@@ -270,22 +223,6 @@
 .portal-modal__title {
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  color: var(--color-text);
-}
-
-.portal-modal__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  min-block-size: 36px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-}
-
-.portal-modal__close:hover:not(:disabled) {
-  background-color: var(--surface-raised);
   color: var(--color-text);
 }
 

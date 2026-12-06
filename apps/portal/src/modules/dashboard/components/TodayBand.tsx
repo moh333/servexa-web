@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom';
 import { CalendarClock, CheckCircle2, Clock, MapPin, SkipForward } from 'lucide-react';
 import {
-  Card,
   EngineerBadge,
   formatNumber,
   formatTime,
   interpolate,
+  selectPlural,
   useLocale,
 } from '@servexa/shared';
 import type { BoardColumn, ScheduleVisit } from '../../visits/types';
 import type { DashboardToday } from '../types';
-import { Figure } from './Figure';
 
 const STATE_ICONS = {
   unscheduled: CalendarClock,
@@ -20,19 +19,153 @@ const STATE_ICONS = {
   skipped: SkipForward,
 } as const;
 
-interface TodayBandProps {
+/** A visit is late when it is still only scheduled after its time. */
+function isLate(visit: ScheduleVisit, now: number): boolean {
+  return visit.status === 'scheduled' && new Date(visit.scheduled_at).getTime() < now;
+}
+
+interface DayCounts {
+  total: number;
+  done: number;
+  onSite: number;
+  toCome: number;
+  late: number;
+  skipped: number;
+}
+
+/**
+ * The day's visits split by where they stand right now. Lateness needs each
+ * visit's time, which only the board carries; without the board nothing is
+ * counted as late and the verdict falls back to progress alone.
+ */
+function countDay(today: DashboardToday, board: BoardColumn[] | null, now: number): DayCounts {
+  const late = board
+    ? board.reduce((sum, column) => sum + column.visits.filter((v) => isLate(v, now)).length, 0)
+    : 0;
+  return {
+    total: today.visits_total,
+    done: today.visits_completed,
+    onSite: today.visits_in_progress,
+    toCome: Math.max(0, today.visits_scheduled - late),
+    late,
+    skipped: today.visits_skipped,
+  };
+}
+
+const SEGMENTS = ['done', 'onSite', 'late', 'toCome', 'skipped'] as const;
+
+interface TodaySummaryProps {
   today: DashboardToday;
+  board: BoardColumn[] | null;
+  /** When the board was loaded, in ms: lateness is judged at that moment. */
+  now: number;
+}
+
+/**
+ * "Are we on track today?" answered in one line, then the day as a single
+ * segmented rule whose legend carries the supporting numbers.
+ */
+export function TodaySummary({ today, board, now }: TodaySummaryProps) {
+  const { locale, t } = useLocale();
+  const td = t.portal.dashboard.today;
+  const n = (value: number) => formatNumber(value, locale);
+  const counts = countDay(today, board, now);
+  const empty = counts.total === 0;
+
+  const tone = empty ? 'quiet' : counts.late > 0 ? 'late' : 'ok';
+  const verdict = empty
+    ? td.verdict.empty
+    : counts.late > 0
+      ? selectPlural(td.verdict.late, counts.late, locale)
+      : counts.done + counts.skipped >= counts.total
+        ? td.verdict.allDone
+        : td.verdict.onSchedule;
+
+  return (
+    <section className={`portal-today portal-today--${tone}`} aria-labelledby="dash-today-title">
+      <div className="portal-today__lead">
+        <h2 id="dash-today-title" className="portal-today__eyebrow">
+          {td.title}
+        </h2>
+        <p className="portal-today__verdict" aria-live="polite">
+          {verdict}
+        </p>
+        {empty ? (
+          <p className="portal-today__detail">{td.emptyHint}</p>
+        ) : (
+          <p className="portal-today__detail">
+            <span className="portal-today__progress">
+              {interpolate(td.progress, { done: n(counts.done), total: n(counts.total) })}
+            </span>
+            <span className="portal-today__engineers">
+              {interpolate(td.engineers, {
+                working: n(today.engineers_working),
+                idle: n(today.engineers_idle),
+              })}
+            </span>
+          </p>
+        )}
+      </div>
+
+      {empty ? null : (
+        <div className="portal-today__day">
+          <div
+            className="portal-dayrule"
+            role="img"
+            aria-label={interpolate(td.progressLabel, {
+              done: n(counts.done),
+              onSite: n(counts.onSite),
+              toCome: n(counts.toCome),
+              late: n(counts.late),
+              skipped: n(counts.skipped),
+            })}
+          >
+            {SEGMENTS.map((segment) =>
+              counts[segment] > 0 ? (
+                <span
+                  key={segment}
+                  className={`portal-dayrule__part portal-dayrule__part--${segment}`}
+                  style={{ flexGrow: counts[segment] }}
+                />
+              ) : null,
+            )}
+          </div>
+          <ul className="portal-dayrule__legend">
+            {SEGMENTS.map((segment) => (
+              <li
+                key={segment}
+                className={`portal-dayrule__key portal-dayrule__key--${segment}${
+                  counts[segment] === 0 ? ' portal-dayrule__key--zero' : ''
+                }`}
+              >
+                <span className="portal-dayrule__swatch" aria-hidden="true" />
+                <span className="portal-dayrule__count" data-numeric>
+                  {n(counts[segment])}
+                </span>
+                <span className="portal-dayrule__name">{td.segments[segment]}</span>
+              </li>
+            ))}
+          </ul>
+          {counts.late > 0 ? <p className="portal-today__hint">{td.lateHint}</p> : null}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface DayBoardProps {
   /** The application's today, YYYY-MM-DD. */
   date: string;
   board: BoardColumn[] | null;
   boardError: string | null;
+  /** When the board was loaded, in ms. */
+  now: number;
 }
 
-export function TodayBand({ today, date, board, boardError }: TodayBandProps) {
+/** Each engineer's day as a row of time chips: the detail behind the verdict. */
+export function DayBoard({ date, board, boardError, now }: DayBoardProps) {
   const { locale, t } = useLocale();
   const td = t.portal.dashboard.today;
-  const n = (value: number) => formatNumber(value, locale);
-  const empty = today.visits_total === 0;
 
   const stateLabel = (visit: ScheduleVisit) =>
     visit.status === 'in_progress' && visit.arrived_at
@@ -42,40 +175,23 @@ export function TodayBand({ today, date, board, boardError }: TodayBandProps) {
       : (visit.status_label ?? t.portal.visits.statuses[visit.status]);
 
   return (
-    <section className="portal-dash-band" aria-labelledby="dash-today-title">
-      <div className="portal-dash-band__head">
-        <h2 id="dash-today-title" className="portal-dash-band__title">
-          {td.title}
+    <section className="portal-dash-section" aria-labelledby="dash-board-title">
+      <div className="portal-dash-section__head">
+        <h2 id="dash-board-title" className="portal-dash-section__title">
+          {td.boardTitle}
         </h2>
-        <Link to="/visits/board" className="portal-entity-cell__link">
+        <Link to="/visits/board" className="portal-dash-link">
           {td.openBoard}
         </Link>
       </div>
 
-      <div className="portal-figure-row">
-        <Figure label={td.total} value={n(today.visits_total)} tone={empty ? 'muted' : 'default'} />
-        <Figure label={td.scheduled} value={n(today.visits_scheduled)} />
-        <Figure label={td.inProgress} value={n(today.visits_in_progress)} />
-        <Figure label={td.completed} value={n(today.visits_completed)} />
-        <Figure label={td.engineersWorking} value={n(today.engineers_working)} />
-        <Figure label={td.engineersIdle} value={n(today.engineers_idle)} />
-      </div>
-
-      {empty ? <p className="portal-dash-empty-line">{td.emptyHint}</p> : null}
-      {today.visits_skipped > 0 ? (
-        <p className="portal-dash-note">
-          {interpolate(td.skippedNote, { n: n(today.visits_skipped) })}
-        </p>
-      ) : null}
-
-      <Card className="portal-dash-board">
-        <h3 className="portal-dash-card-title">{td.boardTitle}</h3>
+      <div className="portal-dash-panel">
         {boardError ? (
-          <p className="portal-dash-empty-line" role="alert">
+          <p className="portal-dash-quiet" role="alert">
             {boardError}
           </p>
         ) : board === null ? null : board.length === 0 ? (
-          <p className="portal-dash-empty-line">{td.noEngineers}</p>
+          <p className="portal-dash-quiet">{td.noEngineers}</p>
         ) : (
           <ul className="portal-dash-board__rows">
             {board.map((column) => (
@@ -99,22 +215,27 @@ export function TodayBand({ today, date, board, boardError }: TodayBandProps) {
                 ) : (
                   <ol className="portal-dash-board__chips">
                     {column.visits.map((visit) => {
+                      const late = isLate(visit, now);
                       const Icon = STATE_ICONS[visit.status] ?? Clock;
+                      const customer = visit.customer_name ?? t.portal.common.notSpecified;
+                      const device = visit.device_name ?? t.portal.common.notSpecified;
                       return (
                         <li key={visit.id}>
                           <Link
                             to={`/visits/${visit.id}`}
-                            className={`portal-dash-chip portal-dash-chip--${visit.status}`}
+                            className={`portal-dash-chip portal-dash-chip--${late ? 'late' : visit.status}`}
                             aria-label={interpolate(td.chipLabel, {
                               time: formatTime(visit.scheduled_at, locale),
-                              customer: visit.customer_name ?? t.portal.common.notSpecified,
-                              device: visit.device_name ?? t.portal.common.notSpecified,
-                              state: stateLabel(visit),
+                              customer,
+                              device,
+                              state: late ? td.segments.late : stateLabel(visit),
                             })}
-                            title={`${visit.customer_name ?? ''} · ${visit.device_name ?? ''}`}
+                            title={interpolate(td.chipTitle, { customer, device })}
                           >
                             <Icon size={13} strokeWidth={2} aria-hidden="true" />
-                            <span>{formatTime(visit.scheduled_at, locale)}</span>
+                            <time dateTime={visit.scheduled_at}>
+                              {formatTime(visit.scheduled_at, locale)}
+                            </time>
                           </Link>
                         </li>
                       );
@@ -125,7 +246,7 @@ export function TodayBand({ today, date, board, boardError }: TodayBandProps) {
             ))}
           </ul>
         )}
-      </Card>
+      </div>
     </section>
   );
 }

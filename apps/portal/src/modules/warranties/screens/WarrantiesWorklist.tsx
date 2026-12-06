@@ -265,6 +265,7 @@ export function WarrantiesWorklist() {
       ? [
           {
             key: 'actions',
+            truncate: false,
             sortable: false,
             header: tw.columns.actions,
             align: 'end' as const,

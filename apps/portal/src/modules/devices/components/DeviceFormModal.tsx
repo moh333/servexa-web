@@ -146,15 +146,15 @@ export function DeviceFormModal({
               ? t.portal.devices.editDevice
               : t.portal.devices.addDevice}
           </h2>
-          <button
-            type="button"
-            className="portal-modal__close"
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
             disabled={saving}
             onClick={onClose}
             aria-label={t.controls.closeSheet}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          />
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
@@ -284,10 +284,11 @@ export function DeviceFormModal({
             </div>
 
             <div className="portal-textarea-field">
-              <label className="ui-field__label">
+              <label className="ui-field__label" htmlFor={`${titleId}-notes`}>
                 <span>{t.portal.devices.fields.notes}</span>
               </label>
               <textarea
+                id={`${titleId}-notes`}
                 className="portal-textarea"
                 rows={3}
                 placeholder={t.portal.devices.fields.notesPlaceholder}
@@ -305,14 +306,15 @@ export function DeviceFormModal({
 
           <footer className="portal-modal__footer">
             <Button
+              size="lg"
               type="button"
-              variant="secondary"
+              variant="ghost"
               disabled={saving}
               onClick={onClose}
             >
               {t.portal.common.cancel}
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button size="lg" type="submit" variant="primary" loading={saving}>
               {saving
                 ? t.portal.devices.actions.saving
                 : t.portal.devices.actions.save}

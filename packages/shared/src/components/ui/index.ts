@@ -1,7 +1,13 @@
 export { Avatar, type AvatarProps } from './Avatar';
 export { BottomNav, type BottomNavItem, type BottomNavProps } from './BottomNav';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
-export { Button, type ButtonProps, type ButtonVariant } from './Button';
+export {
+  Button,
+  buttonClassName,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from './Button';
 export { Card, type CardProps } from './Card';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { DateTimePicker, type DateTimePickerProps } from './DateTimePicker';

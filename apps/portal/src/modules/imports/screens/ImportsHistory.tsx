@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, FileSpreadsheet, Plus, RefreshCw } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   DataTable,
@@ -96,6 +97,7 @@ export function ImportsHistory() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: th.columns.actions,
       render: (record) => (
         <div className="portal-import-history__actions">
@@ -116,7 +118,7 @@ export function ImportsHistory() {
         title={ti.title}
         subtitle={ti.subtitle}
         actions={
-          <Link to="/imports/new" className="portal-import-new">
+          <Link to="/imports/new" className={buttonClassName({ variant: 'primary' })}>
             <Plus size={18} strokeWidth={2} aria-hidden="true" />
             {ti.newImport}
           </Link>
@@ -144,7 +146,7 @@ export function ImportsHistory() {
                 <FileSpreadsheet size={32} strokeWidth={1.5} aria-hidden="true" />
                 <p className="portal-import-empty__title">{th.empty}</p>
                 <p className="portal-import-hint">{th.emptyHint}</p>
-                <Link to="/imports/new" className="portal-import-new">
+                <Link to="/imports/new" className={buttonClassName({ variant: 'primary' })}>
                   <Plus size={18} strokeWidth={2} aria-hidden="true" />
                   {ti.newImport}
                 </Link>

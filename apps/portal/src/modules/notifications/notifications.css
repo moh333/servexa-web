@@ -34,38 +34,10 @@
   color: var(--text-primary);
 }
 
-.portal-notif__action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .portal-notif__body {
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
-}
-
-.portal-notif__footer {
-  padding: var(--space-3);
-  border: none;
-  border-block-start: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--color-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.portal-notif__footer:hover {
-  background: var(--surface-subtle);
 }
 
 .portal-notif-page {

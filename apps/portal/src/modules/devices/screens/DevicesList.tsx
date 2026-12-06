@@ -7,7 +7,6 @@ import {
   Edit3,
   Eye,
   Layers,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   Search,
@@ -35,6 +34,8 @@ import {
   useRole,
   SerialNumber,
 } from '@servexa/shared';
+import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
+import { FilterTile } from '../../../ui/FilterTile';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
 import { useContractAlertDays } from '../../settings';
@@ -283,6 +284,7 @@ export function DevicesList() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: t.portal.devices.columns.actions,
       align: 'end',
       width: '88px',
@@ -290,66 +292,46 @@ export function DevicesList() {
       render: (row) => {
         const isOpen = openMenuId === row.id;
         return (
-          <div
-            ref={isOpen ? menuRef : undefined}
-            className="portal-row-actions"
+          <RowMenu
+            open={isOpen}
+            label={t.portal.devices.actions.menuAria}
+            containerRef={isOpen ? menuRef : undefined}
+            onToggle={() =>
+              setOpenMenuId((prev) => (prev === row.id ? null : row.id))
+            }
           >
-            <button
-              type="button"
-              className="portal-row-actions__trigger"
-              aria-label={t.portal.devices.actions.menuAria}
-              aria-expanded={isOpen}
-              aria-haspopup="menu"
-              onClick={() =>
-                setOpenMenuId((prev) => (prev === row.id ? null : row.id))
-              }
+            <MenuItem
+              to={`/devices/${row.id}`}
+              icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => setOpenMenuId(null)}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} />
-            </button>
-
-            {isOpen ? (
-              <div className="portal-row-actions__menu" role="menu">
-                <Link
-                  to={`/devices/${row.id}`}
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => setOpenMenuId(null)}
-                >
-                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.devices.actions.view}</span>
-                </Link>
-                {canManage ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => handleOpenEdit(row)}
-                  >
-                    <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.devices.actions.edit}</span>
-                  </button>
-                ) : null}
-                {canDelete ? (
-                  <>
-                    <div className="portal-user-menu__divider" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="portal-row-actions__item portal-row-actions__item--danger"
-                      onClick={() => {
-                        setOpenMenuId(null);
-                        clearMutationError();
-                        setDeletingDevice(row);
-                      }}
-                    >
-                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{t.portal.devices.actions.delete}</span>
-                    </button>
-                  </>
-                ) : null}
-              </div>
+              {t.portal.devices.actions.view}
+            </MenuItem>
+            {canManage ? (
+              <MenuItem
+                icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                onSelect={() => handleOpenEdit(row)}
+              >
+                {t.portal.devices.actions.edit}
+              </MenuItem>
             ) : null}
-          </div>
+            {canDelete ? (
+              <>
+                <MenuSeparator />
+                <MenuItem
+                  tone="danger"
+                  icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  onSelect={() => {
+                    setOpenMenuId(null);
+                    clearMutationError();
+                    setDeletingDevice(row);
+                  }}
+                >
+                  {t.portal.devices.actions.delete}
+                </MenuItem>
+              </>
+            ) : null}
+          </RowMenu>
         );
       },
     },
@@ -374,32 +356,22 @@ export function DevicesList() {
         }
       />
 
-      <button
-        type="button"
-        aria-pressed={uncoveredActive}
-        className={`portal-uncovered-card ${uncoveredActive ? 'portal-uncovered-card--active' : ''}`.trim()}
-        onClick={() => {
+      <FilterTile
+        tone="warning"
+        pressed={uncoveredActive}
+        icon={<ShieldAlert size={20} strokeWidth={1.75} />}
+        label={t.portal.devices.uncoveredQuickFilter}
+        hint={t.portal.devices.uncoveredQuickFilterHint}
+        count={
+          summary
+            ? formatNumber(summary.devices_without_active_contract, locale)
+            : '—'
+        }
+        onToggle={() => {
           setWarrantyFilter(uncoveredActive ? '' : 'none');
           setPage(1);
         }}
-      >
-        <span className="portal-uncovered-card__icon" aria-hidden="true">
-          <ShieldAlert size={22} strokeWidth={1.75} />
-        </span>
-        <span className="portal-uncovered-card__text">
-          <span className="portal-uncovered-card__label">
-            {t.portal.devices.uncoveredQuickFilter}
-          </span>
-          <span className="portal-uncovered-card__hint">
-            {t.portal.devices.uncoveredQuickFilterHint}
-          </span>
-        </span>
-        <span className="portal-uncovered-card__count">
-          {summary
-            ? formatNumber(summary.devices_without_active_contract, locale)
-            : '—'}
-        </span>
-      </button>
+      />
 
       {importId ? (
         <ImportFilterBanner
@@ -577,6 +549,7 @@ export function DevicesList() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(deletingDevice)}
         title={t.portal.devices.actions.confirmDeleteTitle}
         message={

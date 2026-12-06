@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@servexa/shared/src/styles/tokens.css';
-import '@servexa/shared/src/styles/base.css';
+import './styles/tokens.css';
+import './styles/base.css';
 import {
   captureTenantFromUrl,
   configureClient,
@@ -10,6 +10,9 @@ import {
 } from '@servexa/shared';
 import { App } from './app/App';
 import { portalServiceWorker } from './modules/notifications';
+// Last, so portal component styles follow the shared ones they refine
+import './styles/button.css';
+import './styles/components.css';
 
 configureStorage({
   tokenKey: 'servexa_portal_token',

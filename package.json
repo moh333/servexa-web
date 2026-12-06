@@ -14,7 +14,7 @@
     "build:portal": "npm run build -w apps/portal",
     "build": "npm run build:app && npm run build:portal",
     "typecheck": "node scripts/typecheck.mjs",
-    "lint": "npm run typecheck && npm run lint -ws --if-present && node scripts/check-no-arabic.mjs",
+    "lint": "npm run typecheck && npm run lint -ws --if-present && node scripts/check-no-arabic.mjs && node scripts/check-portal-colors.mjs",
     "test": "node --test packages/shared/tests/*.test.ts apps/portal/tests/*.test.ts apps/app/tests/*.test.ts"
   },
   "dependencies": {

@@ -263,7 +263,9 @@ export function RowsTable({ rows, resolve }: RowsTableProps) {
           {row.contract.coverage_type_label ? (
             <span className="portal-import-cell__secondary">
               {row.contract.coverage_type_label}
-              {row.contract.certificate_number ? ` · ${row.contract.certificate_number}` : ''}
+              {row.contract.certificate_number ? (
+                <bdi dir="ltr"> {row.contract.certificate_number}</bdi>
+              ) : null}
             </span>
           ) : null}
         </div>
@@ -344,19 +346,20 @@ export function RowsTable({ rows, resolve }: RowsTableProps) {
     <div className="portal-import-rows">
       <div className="portal-import-filters" role="group" aria-label={tp.filters.label}>
         {filters.map((key) => (
-          <button
+          <Button
             key={key}
-            type="button"
-            aria-pressed={filter === key}
-            className={`portal-quick-chip ${filter === key ? 'portal-quick-chip--active' : ''}`.trim()}
+            variant="secondary"
+            pressed={filter === key}
             onClick={() => {
               setFilter(key);
               setPage(1);
             }}
           >
-            <span>{tp.filters[key]}</span>
-            <span className="portal-import-filters__count">{formatNumber(counts[key], locale)}</span>
-          </button>
+            {tp.filters[key]}
+            <span className="portal-import-filters__count" data-numeric>
+              {formatNumber(counts[key], locale)}
+            </span>
+          </Button>
         ))}
       </div>
       <DataTable

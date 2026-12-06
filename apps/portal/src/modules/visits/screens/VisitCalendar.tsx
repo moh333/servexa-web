@@ -156,25 +156,25 @@ export function VisitCalendar() {
 
       <section className="portal-visits-daybar" aria-label={tc.title}>
         <div className="portal-visits-daybar__nav">
-          <button
-            type="button"
-            className="portal-icon-btn"
+          <Button
+            variant="secondary"
+            size="md"
+            iconOnly
+            icon={<PrevIcon size={18} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => moveMonth(-1)}
             aria-label={tc.previousMonth}
-          >
-            <PrevIcon size={18} strokeWidth={1.75} />
-          </button>
+          />
           <h2 className="portal-visit-calendar__title" aria-live="polite">
             {monthTitle}
           </h2>
-          <button
-            type="button"
-            className="portal-icon-btn"
+          <Button
+            variant="secondary"
+            size="md"
+            iconOnly
+            icon={<NextIcon size={18} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => moveMonth(1)}
             aria-label={tc.nextMonth}
-          >
-            <NextIcon size={18} strokeWidth={1.75} />
-          </button>
+          />
           <Button
             type="button"
             variant="ghost"
@@ -301,14 +301,14 @@ export function VisitCalendar() {
               <h3 className="portal-section-title">
                 {interpolate(tc.dayTitle, { date: formatDate(selectedDay, locale) })}
               </h3>
-              <button
-                type="button"
-                className="portal-icon-btn"
+              <Button
+                variant="secondary"
+                size="md"
+                iconOnly
+                icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => setSelectedDay(null)}
                 aria-label={tc.closeDay}
-              >
-                <X size={18} strokeWidth={1.75} />
-              </button>
+              />
             </header>
             {selectedVisits.length === 0 ? (
               <p className="portal-tab-empty">{tc.noVisitsDay}</p>

@@ -6,7 +6,6 @@ import {
   Edit3,
   Eye,
   MapPin,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   Search,
@@ -28,6 +27,7 @@ import {
   type DataTableSortState,
   useRole,
 } from '@servexa/shared';
+import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { CustomerFormModal } from '../components/CustomerFormModal';
 import { useCustomerMutations } from '../hooks/useCustomerMutations';
@@ -253,9 +253,9 @@ export function CustomersList() {
     {
       key: 'active_contracts_count',
       header: t.portal.customers.columns.activeContractsCount,
-      align: 'center',
+      numeric: true,
       render: (row) => (
-        <span className="portal-count-badge">
+        <span className="portal-figure-cell">
           {formatNumber(row.active_contracts_count ?? 0, locale)}
         </span>
       ),
@@ -263,15 +263,16 @@ export function CustomersList() {
     {
       key: 'devices_count',
       header: t.portal.customers.columns.devicesCount,
-      align: 'center',
+      numeric: true,
       render: (row) => (
-        <span className="portal-count-badge">
+        <span className="portal-figure-cell">
           {formatNumber(row.devices_count ?? 0, locale)}
         </span>
       ),
     },
     {
       key: 'actions',
+      truncate: false,
       header: t.portal.customers.columns.actions,
       align: 'end',
       width: '88px',
@@ -279,70 +280,50 @@ export function CustomersList() {
       render: (row) => {
         const isOpen = openMenuCustomerId === row.id;
         return (
-          <div
-            ref={isOpen ? menuContainerRef : undefined}
-            className="portal-row-actions"
+          <RowMenu
+            open={isOpen}
+            label={t.portal.customers.actions.menuAria}
+            containerRef={isOpen ? menuContainerRef : undefined}
+            onToggle={() =>
+              setOpenMenuCustomerId((prev) =>
+                prev === row.id ? null : row.id,
+              )
+            }
           >
-            <button
-              type="button"
-              className="portal-row-actions__trigger"
-              aria-label={t.portal.customers.actions.menuAria}
-              aria-expanded={isOpen}
-              aria-haspopup="menu"
-              onClick={() =>
-                setOpenMenuCustomerId((prev) =>
-                  prev === row.id ? null : row.id,
-                )
-              }
+            <MenuItem
+              to={`/customers/${row.id}`}
+              icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onSelect={() => setOpenMenuCustomerId(null)}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} />
-            </button>
+              {t.portal.customers.actions.view}
+            </MenuItem>
 
-            {isOpen ? (
-              <div className="portal-row-actions__menu" role="menu">
-                <Link
-                  to={`/customers/${row.id}`}
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => setOpenMenuCustomerId(null)}
-                >
-                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.customers.actions.view}</span>
-                </Link>
-
-                {canManage ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => handleOpenEdit(row)}
-                  >
-                    <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.customers.actions.edit}</span>
-                  </button>
-                ) : null}
-
-                {canDelete ? (
-                  <>
-                    <div className="portal-user-menu__divider" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="portal-row-actions__item portal-row-actions__item--danger"
-                      onClick={() => {
-                        setOpenMenuCustomerId(null);
-                        clearMutationError();
-                        setDeletingCustomer(row);
-                      }}
-                    >
-                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{t.portal.customers.actions.delete}</span>
-                    </button>
-                  </>
-                ) : null}
-              </div>
+            {canManage ? (
+              <MenuItem
+                icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                onSelect={() => handleOpenEdit(row)}
+              >
+                {t.portal.customers.actions.edit}
+              </MenuItem>
             ) : null}
-          </div>
+
+            {canDelete ? (
+              <>
+                <MenuSeparator />
+                <MenuItem
+                  tone="danger"
+                  icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  onSelect={() => {
+                    setOpenMenuCustomerId(null);
+                    clearMutationError();
+                    setDeletingCustomer(row);
+                  }}
+                >
+                  {t.portal.customers.actions.delete}
+                </MenuItem>
+              </>
+            ) : null}
+          </RowMenu>
         );
       },
     },
@@ -480,6 +461,7 @@ export function CustomersList() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(deletingCustomer)}
         title={t.portal.customers.actions.confirmDeleteTitle}
         message={

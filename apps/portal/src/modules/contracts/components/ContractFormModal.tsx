@@ -448,15 +448,15 @@ export function ContractFormModal({
           <h2 id={titleId} className="portal-modal__title">
             {dialogTitle}
           </h2>
-          <button
-            type="button"
-            className="portal-modal__close"
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            icon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
             disabled={saving}
             onClick={onClose}
             aria-label={t.controls.closeSheet}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          />
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
@@ -611,11 +611,12 @@ export function ContractFormModal({
             </div>
 
             <div className="portal-textarea-field">
-              <label className="ui-field__label">
+              <label className="ui-field__label" htmlFor={`${titleId}-notes`}>
                 <FileText size={16} strokeWidth={1.75} />
                 <span>{t.portal.contracts.fields.coverageNotes}</span>
               </label>
               <textarea
+                id={`${titleId}-notes`}
                 className="portal-textarea"
                 rows={3}
                 placeholder={t.portal.contracts.fields.coverageNotesPlaceholder}
@@ -696,14 +697,15 @@ export function ContractFormModal({
 
           <footer className="portal-modal__footer">
             <Button
+              size="lg"
               type="button"
-              variant="secondary"
+              variant="ghost"
               disabled={saving}
               onClick={onClose}
             >
               {t.portal.common.cancel}
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button size="lg" type="submit" variant="primary" loading={saving}>
               {saving
                 ? t.portal.contracts.actions.saving
                 : t.portal.contracts.actions.save}

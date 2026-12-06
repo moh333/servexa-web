@@ -1,0 +1,232 @@
+/*
+ * Portal buttons. One component (shared Button), five variants by intent,
+ * three sizes plus icon-only. The phone app keeps its own .ui-button rules
+ * in shared ui.css. Every rule here chains two classes, so it outranks
+ * those without depending on load order.
+ *
+ * States, every variant, both themes: default, hover, active,
+ * focus-visible, disabled, loading. Transitions on colour only.
+ */
+
+.ui-button.ui-button--sm,
+.ui-button.ui-button--md,
+.ui-button.ui-button--lg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-block: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: inherit;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: none;
+  opacity: 1;
+  user-select: none;
+  transition: var(--motion-colour);
+}
+
+.ui-button.ui-button--sm {
+  block-size: var(--control-sm);
+  min-block-size: var(--control-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--type-small);
+  line-height: var(--type-small-lh);
+}
+
+/* A 32px button keeps a 36px hit area: the extra 2px each side is invisible */
+.ui-button.ui-button--sm::after {
+  content: '';
+  position: absolute;
+  inset: -3px -1px;
+}
+
+.ui-button.ui-button--md {
+  block-size: var(--control-md);
+  min-block-size: var(--control-md);
+  padding-inline: var(--space-4);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+}
+
+.ui-button.ui-button--lg {
+  block-size: var(--control-lg);
+  min-block-size: var(--control-lg);
+  padding-inline: var(--space-5);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+}
+
+.ui-button.ui-button--icon-only {
+  padding-inline: 0;
+}
+
+.ui-button.ui-button--icon-only.ui-button--sm {
+  inline-size: var(--control-sm);
+}
+
+.ui-button.ui-button--icon-only.ui-button--md {
+  inline-size: var(--control-md);
+}
+
+.ui-button.ui-button--icon-only.ui-button--lg {
+  inline-size: var(--control-lg);
+}
+
+.ui-button.ui-button--full {
+  inline-size: 100%;
+}
+
+.ui-button .ui-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-button.ui-button--md:focus-visible,
+.ui-button.ui-button--sm:focus-visible,
+.ui-button.ui-button--lg:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Primary --------------------------------------------------------------- */
+.ui-button.ui-button--primary {
+  background-color: var(--action-primary-bg);
+  border-color: var(--action-primary-bg);
+  color: var(--action-primary-fg);
+}
+
+.ui-button.ui-button--primary:hover:not(:disabled) {
+  background-color: var(--action-primary-bg-hover);
+  border-color: var(--action-primary-bg-hover);
+}
+
+.ui-button.ui-button--primary:active:not(:disabled) {
+  background-color: var(--action-primary-bg-active);
+  border-color: var(--action-primary-bg-active);
+}
+
+/* Secondary ------------------------------------------------------------- */
+.ui-button.ui-button--secondary {
+  background-color: var(--action-secondary-bg);
+  border-color: var(--action-secondary-line);
+  color: var(--action-secondary-fg);
+}
+
+.ui-button.ui-button--secondary:hover:not(:disabled) {
+  background-color: var(--action-secondary-bg-hover);
+  border-color: var(--action-secondary-line-hover);
+}
+
+.ui-button.ui-button--secondary:active:not(:disabled) {
+  background-color: var(--action-secondary-bg-active);
+}
+
+/* Ghost ----------------------------------------------------------------- */
+.ui-button.ui-button--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--action-ghost-fg);
+}
+
+/* Icon-only ghosts are toolbar controls: quieter until hovered */
+.ui-button.ui-button--ghost.ui-button--icon-only {
+  color: var(--action-ghost-fg-quiet);
+}
+
+.ui-button.ui-button--ghost:hover:not(:disabled) {
+  background-color: var(--action-ghost-bg-hover);
+  color: var(--action-ghost-fg);
+}
+
+.ui-button.ui-button--ghost:active:not(:disabled) {
+  background-color: var(--action-ghost-bg-active);
+}
+
+/* Danger ---------------------------------------------------------------- */
+.ui-button.ui-button--danger {
+  background-color: var(--action-danger-bg);
+  border-color: var(--action-danger-bg);
+  color: var(--action-danger-fg);
+}
+
+.ui-button.ui-button--danger:hover:not(:disabled) {
+  background-color: var(--action-danger-bg-hover);
+  border-color: var(--action-danger-bg-hover);
+}
+
+.ui-button.ui-button--danger:active:not(:disabled) {
+  background-color: var(--action-danger-bg-active);
+  border-color: var(--action-danger-bg-active);
+}
+
+/* Success: a tinted "done" style, never a second primary ------------------ */
+.ui-button.ui-button--success {
+  background-color: var(--action-success-bg);
+  border-color: var(--action-success-line);
+  color: var(--action-success-fg);
+}
+
+.ui-button.ui-button--success:hover:not(:disabled) {
+  background-color: var(--action-success-bg-hover);
+}
+
+.ui-button.ui-button--success:active:not(:disabled) {
+  background-color: var(--action-success-bg-active);
+}
+
+/* Pressed (toggle chips) ------------------------------------------------ */
+.ui-button.ui-button--secondary[aria-pressed='true'],
+.ui-button.ui-button--ghost[aria-pressed='true'] {
+  background-color: var(--surface-selected);
+  border-color: var(--focus-ring);
+  color: var(--text-link);
+}
+
+/* Disabled: one look for every variant, no opacity, so a disabled primary
+   never reads as a faded but available one. Loading is excluded: it keeps its
+   variant colours with a spinner. */
+.ui-button.ui-button--sm:disabled:not(.ui-button--loading),
+.ui-button.ui-button--md:disabled:not(.ui-button--loading),
+.ui-button.ui-button--lg:disabled:not(.ui-button--loading) {
+  background-color: var(--action-disabled-bg);
+  border-color: var(--action-disabled-line);
+  color: var(--action-disabled-fg);
+  opacity: 1;
+}
+
+.ui-button.ui-button--ghost:disabled:not(.ui-button--loading) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.ui-button.ui-button--loading {
+  cursor: progress;
+}
+
+.ui-button.ui-button--loading .ui-button__label {
+  opacity: 0.85;
+}
+
+/* Links that navigate but must look like a button (buttonClassName) */
+a.ui-button {
+  text-decoration: none;
+}
+
+a.ui-button:hover {
+  text-decoration: none;
+}
+
+/* A row of actions: ghost/cancel first, primary last, in reading order */
+.ui-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

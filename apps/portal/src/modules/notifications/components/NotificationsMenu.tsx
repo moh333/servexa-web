@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCheck } from 'lucide-react';
+import { Bell, BellOff, CheckCheck } from 'lucide-react';
 import {
-  NotificationBell,
+  Button,
   NotificationList,
+  formatNumber,
+  interpolate,
   useLocale,
   useNotificationFeed,
   usePushStatus,
@@ -17,7 +19,7 @@ import '../notifications.css';
  * one marks it read and goes to the visit, contract or import.
  */
 export function NotificationsMenu() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
   const count = useUnreadCount();
   const { muted } = usePushStatus();
@@ -47,6 +49,15 @@ export function NotificationsMenu() {
     };
   }, [open]);
 
+  // The portal's own bell, built on Button; the phone app keeps the shared one
+  const bellLabel = muted
+    ? count > 0
+      ? interpolate(t.notifications.bellOffUnread, { n: count })
+      : t.notifications.bellOff
+    : count > 0
+      ? interpolate(t.notifications.bellUnread, { n: count })
+      : t.notifications.bell;
+
   const handleNavigate = (notification: AppNotification) => {
     setOpen(false);
     navigate(notification.url && notification.url !== 'notifications' ? `/${notification.url}` : '/notifications');
@@ -54,35 +65,59 @@ export function NotificationsMenu() {
 
   return (
     <div ref={containerRef} className="portal-notif">
-      <NotificationBell count={count} muted={muted} onClick={() => setOpen((previous) => !previous)} expanded={open} />
+      <span className="portal-bell">
+        <Button
+          variant="ghost"
+          iconOnly
+          icon={
+            muted ? (
+              <BellOff size={18} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Bell size={18} strokeWidth={1.75} aria-hidden="true" />
+            )
+          }
+          aria-label={bellLabel}
+          title={bellLabel}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => setOpen((previous) => !previous)}
+        />
+        {count > 0 ? (
+          <span className="portal-bell__badge" aria-hidden="true">
+            {count > 99 ? '99+' : formatNumber(count, locale)}
+          </span>
+        ) : null}
+      </span>
       {open ? (
         <div className="portal-notif__panel" role="dialog" aria-label={t.notifications.title}>
           <div className="portal-notif__head">
             <h2 className="portal-notif__title">{t.notifications.title}</h2>
             {count > 0 ? (
-              <button
-                type="button"
-                className="portal-notif__action"
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<CheckCheck size={16} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => void feed.markAllRead().catch(feed.reload)}
               >
-                <CheckCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{t.notifications.markAllRead}</span>
-              </button>
+                {t.notifications.markAllRead}
+              </Button>
             ) : null}
           </div>
           <div className="portal-notif__body">
             <NotificationList feed={feed} onNavigate={handleNavigate} />
           </div>
-          <button
-            type="button"
-            className="portal-notif__footer"
-            onClick={() => {
-              setOpen(false);
-              navigate('/notifications');
-            }}
-          >
-            {t.notifications.viewAll}
-          </button>
+          <div className="portal-notif__footer">
+            <Button
+              variant="ghost"
+              fullWidth
+              onClick={() => {
+                setOpen(false);
+                navigate('/notifications');
+              }}
+            >
+              {t.notifications.viewAll}
+            </Button>
+          </div>
         </div>
       ) : null}
     </div>

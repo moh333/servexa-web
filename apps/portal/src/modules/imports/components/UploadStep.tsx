@@ -153,15 +153,15 @@ export function UploadStep({
               <span className="portal-import-drop__name" dir="auto">
                 {interpolate(tu.selected, { name: file.name, size: formatFileSize(file.size, locale) })}
               </span>
-              <button
-                type="button"
-                className="portal-import-drop__remove"
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                icon={<X size={16} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => onFileChange(null)}
                 aria-label={tu.remove}
                 disabled={analyzing}
-              >
-                <X size={16} strokeWidth={2} aria-hidden="true" />
-              </button>
+              />
             </div>
           ) : (
             <>
@@ -187,7 +187,9 @@ export function UploadStep({
           />
         </div>
         <p id={hintId} className="portal-import-hint">
-          {tu.formats} · {tu.limits}
+          {tu.formats}
+          <br />
+          {tu.limits}
         </p>
 
         {fileError || error ? (

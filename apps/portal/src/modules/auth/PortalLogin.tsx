@@ -284,14 +284,14 @@ export function PortalLogin() {
                         {storedTenant}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="portal-tenant-chip__change"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={handleClearStoredTenant}
                       disabled={submitting}
                     >
                       {t.auth.changeTenant}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <Input

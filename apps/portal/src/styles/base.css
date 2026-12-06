@@ -1,0 +1,157 @@
+/*
+ * Portal base: reset, page type, focus and motion. The portal loads this in
+ * place of the shared base.css, because a desktop instrument has different
+ * constraints from the engineer's phone app (36px targets instead of 48px,
+ * a smaller type scale, and its own token file).
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: var(--leading-normal);
+  color: var(--text-default);
+  background-color: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  block-size: 100dvh;
+  min-block-size: 100dvh;
+  background-color: var(--surface-page);
+  color: var(--text-default);
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  overflow: hidden;
+}
+
+#root {
+  inline-size: 100%;
+  block-size: 100dvh;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.portal-root-shell {
+  flex: 1;
+  inline-size: 100%;
+  block-size: 100dvh;
+  min-block-size: 0;
+  background-color: var(--surface-page);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--text-link);
+}
+
+/* Figures line up in every column, in the proportional face */
+table,
+time,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One focus style everywhere: a 2px ring offset 2px from the element, so a
+   gap of the surface colour separates it from fills and borders alike */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+svg.lucide {
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+
+::selection {
+  background-color: var(--surface-selected);
+  color: var(--text-strong);
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  background-color: var(--status-warning-surface);
+  color: var(--status-warning-text);
+  border-block-end: 1px solid var(--status-warning-line);
+  font-size: var(--type-small);
+  font-weight: var(--weight-medium);
+}
+
+@keyframes servexa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes servexa-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .ui-spinner {
+    /* A spinner that cannot spin still has to say "busy": show it static */
+    animation: none !important;
+    border-inline-end-color: currentColor;
+    opacity: 0.6;
+  }
+}

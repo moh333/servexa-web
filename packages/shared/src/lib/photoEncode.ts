@@ -37,7 +37,7 @@ export async function encodeJpeg(
       return null;
     }
     // A transparent PNG goes on white, not black
-    context.fillStyle = '#ffffff';
+    context.fillStyle = '#ffffff'; // colour-literal-ok: JPEG has no alpha; flatten onto white before encoding
     context.fillRect(0, 0, width, height);
     context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height);
     return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));

@@ -8,7 +8,6 @@ import {
   Edit3,
   Eye,
   FileText,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   RotateCw,
@@ -27,7 +26,6 @@ import {
   Select,
   StatusBadge,
   COVERAGE_TYPES,
-  formatCoverage,
   formatDate,
   formatNumber,
   interpolate,
@@ -39,6 +37,7 @@ import {
   type DataTableSortState,
   useRole,
 } from '@servexa/shared';
+import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
 import { useContractAlertDays } from '../../settings';
@@ -52,6 +51,7 @@ import type {
   ContractStatusValue,
 } from '../types';
 import '../contracts.css';
+import { Coverage } from '../../../ui/Coverage';
 
 const CONTRACT_STATUS_OPTIONS: readonly ContractStatusValue[] = [
   'active',
@@ -292,7 +292,8 @@ export function ContractsList() {
       key: 'coverage_type',
       sortable: false,
       header: t.portal.contracts.columns.coverageType,
-      render: (row) => <span>{formatCoverage(row)}</span>,
+      maxWidth: '9rem',
+      render: (row) => <Coverage coverage={row} />,
     },
     {
       key: 'starts_at',
@@ -314,9 +315,9 @@ export function ContractsList() {
       key: 'device_count',
       sortable: false,
       header: t.portal.contracts.columns.deviceCount,
-      align: 'center',
+      numeric: true,
       render: (row) => (
-        <span className="portal-count-badge">
+        <span className="portal-figure-cell">
           {formatNumber(row.device_ids?.length ?? 0, locale)}
         </span>
       ),
@@ -331,6 +332,7 @@ export function ContractsList() {
     },
     {
       key: 'actions',
+      truncate: false,
       header: t.portal.contracts.columns.actions,
       align: 'end',
       width: '132px',
@@ -342,92 +344,69 @@ export function ContractsList() {
         return (
           <div className="portal-contract-actions-cell">
             {renewable ? (
-              <button
-                type="button"
-                className="portal-renew-inline-btn"
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => handleOpenRenew(row)}
               >
-                <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{t.portal.contracts.actions.renew}</span>
-              </button>
+                {t.portal.contracts.actions.renew}
+              </Button>
             ) : null}
 
-            <div
-              ref={isOpen ? menuContainerRef : undefined}
-              className="portal-row-actions"
+            <RowMenu
+              open={isOpen}
+              label={t.portal.contracts.actions.menuAria}
+              containerRef={isOpen ? menuContainerRef : undefined}
+              onToggle={() =>
+                setOpenMenuContractId((prev) =>
+                  prev === row.id ? null : row.id,
+                )
+              }
             >
-              <button
-                type="button"
-                className="portal-row-actions__trigger"
-                aria-label={t.portal.contracts.actions.menuAria}
-                aria-expanded={isOpen}
-                aria-haspopup="menu"
-                onClick={() =>
-                  setOpenMenuContractId((prev) =>
-                    prev === row.id ? null : row.id,
-                  )
-                }
+              <MenuItem
+                to={`/contracts/${row.id}`}
+                icon={<Eye size={16} strokeWidth={1.75} aria-hidden="true" />}
+                onSelect={() => setOpenMenuContractId(null)}
               >
-                <MoreHorizontal size={18} strokeWidth={1.75} />
-              </button>
+                {t.portal.contracts.actions.view}
+              </MenuItem>
 
-              {isOpen ? (
-                <div className="portal-row-actions__menu" role="menu">
-                  <Link
-                    to={`/contracts/${row.id}`}
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => setOpenMenuContractId(null)}
+              {canManage ? (
+                <>
+                  <MenuItem
+                    icon={<RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />}
+                    onSelect={() => handleOpenRenew(row)}
                   >
-                    <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.contracts.actions.view}</span>
-                  </Link>
+                    {t.portal.contracts.actions.renew}
+                  </MenuItem>
 
-                  {canManage ? (
-                    <>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="portal-row-actions__item"
-                        onClick={() => handleOpenRenew(row)}
-                      >
-                        <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{t.portal.contracts.actions.renew}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="portal-row-actions__item"
-                        onClick={() => handleOpenEdit(row)}
-                      >
-                        <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{t.portal.contracts.actions.edit}</span>
-                      </button>
-                    </>
-                  ) : null}
-
-                  {canDelete ? (
-                    <>
-                      <div className="portal-user-menu__divider" />
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="portal-row-actions__item portal-row-actions__item--danger"
-                        onClick={() => {
-                          setOpenMenuContractId(null);
-                          clearMutationError();
-                          setDeletingContract(row);
-                        }}
-                      >
-                        <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{t.portal.contracts.actions.delete}</span>
-                      </button>
-                    </>
-                  ) : null}
-                </div>
+                  <MenuItem
+                    icon={<Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                    onSelect={() => handleOpenEdit(row)}
+                  >
+                    {t.portal.contracts.actions.edit}
+                  </MenuItem>
+                </>
               ) : null}
-            </div>
+
+              {canDelete ? (
+                <>
+                  <MenuSeparator />
+                  <MenuItem
+                    tone="danger"
+                    icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
+                    onSelect={() => {
+                      setOpenMenuContractId(null);
+                      clearMutationError();
+                      setDeletingContract(row);
+                    }}
+                  >
+                    {t.portal.contracts.actions.delete}
+                  </MenuItem>
+                </>
+              ) : null}
+            </RowMenu>
           </div>
         );
       },
@@ -540,31 +519,29 @@ export function ContractsList() {
           </Select>
         </div>
 
-        <button
-          type="button"
-          aria-pressed={expiringOnly}
-          className={`portal-quick-chip ${expiringOnly ? 'portal-quick-chip--active' : ''}`.trim()}
+        <Button
+          variant="secondary"
+          pressed={expiringOnly}
+          icon={<Clock size={16} strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => {
             setExpiringOnly((prev) => !prev);
             setPage(1);
           }}
         >
-          <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{selectPlural(t.portal.contracts.expiringWithinChip, alertDays, locale)}</span>
-        </button>
+          {selectPlural(t.portal.contracts.expiringWithinChip, alertDays, locale)}
+        </Button>
 
-        <button
-          type="button"
-          aria-pressed={unrenewedOnly}
-          className={`portal-quick-chip ${unrenewedOnly ? 'portal-quick-chip--active' : ''}`.trim()}
+        <Button
+          variant="secondary"
+          pressed={unrenewedOnly}
+          icon={<CalendarX size={16} strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => {
             setUnrenewedOnly((prev) => !prev);
             setPage(1);
           }}
         >
-          <CalendarX size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t.portal.contracts.unrenewedChip}</span>
-        </button>
+          {t.portal.contracts.unrenewedChip}
+        </Button>
       </section>
 
       {error ? (
@@ -634,6 +611,7 @@ export function ContractsList() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(deletingContract)}
         title={t.portal.contracts.actions.confirmDeleteTitle}
         message={

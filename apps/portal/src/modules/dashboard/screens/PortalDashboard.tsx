@@ -3,22 +3,24 @@ import {
   Button,
   Card,
   PageHeader,
-  Spinner,
-  formatDate,
   formatTime,
   interpolate,
+  localeTag,
+  parseLocalDateKey,
   useForegroundPush,
   useLocale,
 } from '@servexa/shared';
 import { ActivityBand } from '../components/ActivityBand';
 import { AttentionBand } from '../components/AttentionBand';
-import { TodayBand } from '../components/TodayBand';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
+import { DayBoard, TodaySummary } from '../components/TodayBand';
 import { usePortalDashboard } from '../hooks/usePortalDashboard';
 import '../dashboard.css';
 
 /**
- * The manager's morning page: what is happening today, what is at risk,
- * and how the business is doing, in that order.
+ * The manager's morning page. Order is priority: the day's verdict in one
+ * line, then what is at risk (the largest band, the only tinted one), then
+ * the day's detail by engineer, then how the maintenance is trending.
  */
 export function PortalDashboard() {
   const { locale, t } = useLocale();
@@ -45,7 +47,18 @@ export function PortalDashboard() {
   const header = (
     <PageHeader
       title={td.title}
-      subtitle={meta ? `${td.subtitle} · ${formatDate(meta.today, locale)}` : td.subtitle}
+      subtitle={
+        meta ? (
+          <time dateTime={meta.today}>
+            {new Intl.DateTimeFormat(localeTag(locale), {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }).format(parseLocalDateKey(meta.today))}
+          </time>
+        ) : undefined
+      }
       actions={
         <div className="portal-dash-refresh">
           {loadedAt ? (
@@ -56,8 +69,7 @@ export function PortalDashboard() {
             </span>
           ) : null}
           <Button
-            type="button"
-            variant="secondary"
+            variant="ghost"
             loading={loading}
             icon={<RefreshCw size={16} strokeWidth={1.75} />}
             onClick={refresh}
@@ -89,9 +101,7 @@ export function PortalDashboard() {
             </Button>
           </Card>
         ) : (
-          <div className="portal-detail-loading">
-            <Spinner size="md" />
-          </div>
+          <DashboardSkeleton />
         )}
       </div>
     );
@@ -106,13 +116,19 @@ export function PortalDashboard() {
           <p>{error}</p>
         </div>
       ) : null}
-      <TodayBand today={data.today} date={meta.today} board={board} boardError={boardError} />
+      <TodaySummary today={data.today} board={board} now={loadedAt?.getTime() ?? 0} />
       <AttentionBand
         atRisk={data.at_risk}
         attention={attention}
         attentionError={attentionError}
         date={meta.today}
         alertDays={meta.contract_alert_days}
+      />
+      <DayBoard
+        date={meta.today}
+        board={board}
+        boardError={boardError}
+        now={loadedAt?.getTime() ?? 0}
       />
       <ActivityBand activity={data.activity} weeks={data.trend.weeks} />
     </div>

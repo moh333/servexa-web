@@ -283,6 +283,7 @@ export function ImportDetail() {
       ) : null}
 
       <ConfirmDialog
+        tone="danger"
         open={confirming}
         title={tr.confirmTitle}
         message={

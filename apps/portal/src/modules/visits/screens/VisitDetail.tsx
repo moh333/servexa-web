@@ -17,6 +17,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import {
+  buttonClassName,
   Button,
   Card,
   ConfirmDialog,
@@ -24,7 +25,6 @@ import {
   PageHeader,
   Spinner,
   StatusBadge,
-  formatCoverage,
   formatDateTime,
   formatNumber,
   interpolate,
@@ -45,6 +45,7 @@ import { useVisitMutations } from '../hooks/useVisitMutations';
 import type { VisitAttachment, VisitPayload } from '../types';
 import { canSkipVisit, formatDuration, isVisitOpen } from '../utils';
 import '../visits.css';
+import { Coverage } from '../../../ui/Coverage';
 
 export function VisitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -99,7 +100,7 @@ export function VisitDetail() {
           {error || tv.detailLoadFailed}
         </p>
         <div className="portal-detail-error-actions">
-          <Link to="/visits" className="portal-header-link-btn">
+          <Link to="/visits" className={buttonClassName({ variant: 'secondary' })}>
             <BackIcon size={16} strokeWidth={1.75} />
             <span>{tv.backToVisits}</span>
           </Link>
@@ -333,7 +334,7 @@ export function VisitDetail() {
                       {visit.contract.reference}
                     </Link>
                     <span className="portal-entity-cell__code">
-                      {formatCoverage(visit.contract)}
+                      <Coverage coverage={visit.contract} />
                     </span>
                   </span>
                 ) : (
@@ -459,6 +460,7 @@ export function VisitDetail() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={skipOpen}
         title={tv.actions.confirmSkipTitle}
         message={interpolate(tv.actions.confirmSkipMessage, { title: visitName })}
@@ -473,6 +475,7 @@ export function VisitDetail() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={deleteOpen}
         title={tv.actions.confirmDeleteTitle}
         message={interpolate(tv.actions.confirmDeleteMessage, { title: visitName })}
@@ -487,6 +490,7 @@ export function VisitDetail() {
       />
 
       <ConfirmDialog
+        tone="danger"
         open={Boolean(deletingAttachment)}
         title={td.confirmDeleteAttachmentTitle}
         message={

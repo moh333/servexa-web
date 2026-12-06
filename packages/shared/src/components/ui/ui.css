@@ -1503,47 +1503,6 @@
   flex-shrink: 0;
 }
 
-/* ---------------------------------------------------------------------------
-   Engineer identity colours — eight categorical slots, validated for colour-
-   blind separation in light and dark (selected per mode, not flipped).
-   Light-mode slots 2–5 sit below 3:1 on the surface, so identity is always
-   paired with initials or a name, never colour alone.
-   --------------------------------------------------------------------------- */
-:root {
-  --engineer-1: #257de0;
-  --engineer-2: #f47230;
-  --engineer-3: #00b894;
-  --engineer-4: #f2a600;
-  --engineer-5: #ee7fac;
-  --engineer-6: #008a17;
-  --engineer-7: #6a4ce2;
-  --engineer-8: #ec4647;
-}
-
-:root[data-theme='dark'] {
-  --engineer-1: #338ced;
-  --engineer-2: #e76624;
-  --engineer-3: #00a888;
-  --engineer-4: #d28e05;
-  --engineer-5: #e24d8b;
-  --engineer-6: #0aac23;
-  --engineer-7: #9887ef;
-  --engineer-8: #eb6263;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --engineer-1: #338ced;
-    --engineer-2: #e76624;
-    --engineer-3: #00a888;
-    --engineer-4: #d28e05;
-    --engineer-5: #e24d8b;
-    --engineer-6: #0aac23;
-    --engineer-7: #9887ef;
-    --engineer-8: #eb6263;
-  }
-}
-
 .ui-visually-hidden {
   position: absolute;
   inline-size: 1px;
@@ -1638,7 +1597,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-12) var(--space-4);
-  background-color: rgba(3, 12, 11, 0.88);
+  background-color: var(--lightbox-scrim);
 }
 
 .ui-lightbox__toolbar {
@@ -1648,7 +1607,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #ffffff;
+  color: var(--on-image);
 }
 
 .ui-lightbox__counter {
@@ -1671,11 +1630,11 @@
   max-block-size: calc(100vh - 7rem);
   object-fit: contain;
   border-radius: var(--radius-md);
-  background-color: #000000;
+  background-color: var(--lightbox-image-bg);
 }
 
 .ui-lightbox__caption {
-  color: #ffffff;
+  color: var(--on-image);
   font-size: var(--text-sm);
   text-align: center;
 }
@@ -1687,16 +1646,16 @@
   inline-size: var(--touch-target-min);
   block-size: var(--touch-target-min);
   border-radius: var(--radius-full);
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background-color: var(--lightbox-control);
+  color: var(--on-image);
 }
 
 .ui-lightbox__btn:hover {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: var(--lightbox-control-hover);
 }
 
 .ui-lightbox__btn:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--on-image);
   outline-offset: 2px;
 }
 
