@@ -28,6 +28,7 @@ import {
   type DataTableColumn,
   type ParsedApiError,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { useDevices } from '../../devices/hooks/useDevices';
@@ -71,7 +72,7 @@ export function BulkSchedule() {
 
   // Schedule settings
   const [engineerId, setEngineerId] = useState<number | ''>('');
-  const [type, setType] = useState<VisitTypeValue>('preventive');
+  const [type, setType] = useState<VisitTypeValue>('periodic_maintenance');
   const [start, setStart] = useState<string>('');
   const [intervalMinutes, setIntervalMinutes] = useState<string>('60');
   const [title, setTitle] = useState<string>('');
@@ -252,7 +253,7 @@ export function BulkSchedule() {
       sortable: false,
       render: (row) =>
         row.active_contract ? (
-          <span className="portal-cell-ltr">{row.active_contract.reference}</span>
+          <span className="portal-cell-ltr">{contractLabel(row.active_contract)}</span>
         ) : (
           <span className="portal-muted-text">{tv.detail.noContract}</span>
         ),

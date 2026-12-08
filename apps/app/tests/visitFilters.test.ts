@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { NO_FILTERS, activeFilterCount, filtersFromParams, filtersToParams, visitsQuery } from '../src/modules/visits/lib/visitFilters.ts';
 
 test('filters survive the URL, and anything malformed in it is dropped', () => {
-  const filters = { search: 'ZX-7', status: 'unscheduled', type: 'preventive', from: '2026-12-01', to: '2026-12-31', customer: '12' } as const;
+  const filters = { search: 'ZX-7', status: 'unscheduled', type: 'periodic_maintenance', from: '2026-12-01', to: '2026-12-31', customer: '12' } as const;
   assert.deepEqual(filtersFromParams(filtersToParams(filters)), filters);
 
   const junk = filtersFromParams(new URLSearchParams('status=lost&type=x&from=yesterday&to=2026-13&customer=abc'));

@@ -41,6 +41,8 @@ export interface OutboxItem {
   arrivedAt?: string;
   report?: VisitReport;
   completedAt?: string;
+  /** With a report: close the visit's request (true), keep it open (false), or the type's default (absent). */
+  closeRequest?: boolean;
   photo?: { blob: Blob; name: string };
 }
 
@@ -136,8 +138,14 @@ export function queuePhoto(visitId: number, blob: Blob, name: string): Promise<v
   return enqueue({ visitId, kind: 'photo', photo: { blob, name } });
 }
 
-export function queueCompletion(visitId: number, report: VisitReport): Promise<void> {
-  return enqueue({ visitId, kind: 'complete', report, completedAt: new Date().toISOString() });
+export function queueCompletion(visitId: number, report: VisitReport, closeRequest?: boolean): Promise<void> {
+  return enqueue({
+    visitId,
+    kind: 'complete',
+    report,
+    completedAt: new Date().toISOString(),
+    ...(closeRequest === undefined ? {} : { closeRequest }),
+  });
 }
 
 /**
@@ -214,7 +222,7 @@ async function send(item: OutboxItem): Promise<Visit | undefined> {
     return undefined;
   }
   if (item.kind === 'complete' && item.report) {
-    const visit = await completeVisit(item.visitId, item.report, item.completedAt ?? item.createdAt, item.idempotencyKey);
+    const visit = await completeVisit(item.visitId, item.report, item.completedAt ?? item.createdAt, item.idempotencyKey, item.closeRequest);
     await rememberVisit(visit);
     if (owner) {
       // The report is on the server now; the draft has done its job

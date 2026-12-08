@@ -24,6 +24,7 @@ import {
   type DataTableColumn,
   useRole,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { DeviceFormModal } from '../components/DeviceFormModal';
@@ -126,7 +127,7 @@ export function DeviceDetail() {
             to={`/contracts/${row.id}`}
             className="portal-entity-cell__link portal-cell-ltr"
           >
-            {row.reference}
+            {contractLabel(row)}
           </Link>
         ),
       },
@@ -326,7 +327,7 @@ export function DeviceDetail() {
                 to={`/contracts/${device.active_contract.id}`}
                 className="portal-entity-cell__link portal-cell-ltr"
               >
-                {device.active_contract.reference}
+                {contractLabel(device.active_contract)}
               </Link>
             </div>
             <div className="portal-detail-meta-item">

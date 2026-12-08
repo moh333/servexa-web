@@ -20,14 +20,16 @@ export interface DashboardActivity {
   visits_completed_last_30_days: number;
   completion_rate: number | null;
   avg_duration_minutes: number | null;
-  corrective_ratio: number | null;
+  repair_ratio: number | null;
+  /** Mean visits per repair request closed in the last 30 days; null with none closed. */
+  repair_visits_per_request: number | null;
 }
 
 export interface TrendWeek {
   /** Monday, YYYY-MM-DD. */
   week_start: string;
-  preventive: number;
-  corrective: number;
+  periodic_maintenance: number;
+  repair: number;
   other: number;
 }
 
@@ -49,7 +51,9 @@ export interface PortalDashboardMeta {
 
 export interface AttentionContract {
   id: number;
-  reference: string;
+  reference: string | null;
+  /** The reference, else the certificate number, else #id. */
+  label: string;
   customer_id: number;
   customer_name: string | null;
   coverage_type: string;

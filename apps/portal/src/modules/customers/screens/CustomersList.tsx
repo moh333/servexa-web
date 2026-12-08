@@ -26,6 +26,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
   useRole,
+  AREA_CODES,
 } from '@servexa/shared';
 import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
@@ -61,12 +62,12 @@ export function CustomersList() {
     refresh,
   } = useCustomers({
     importId,
-    governorate: governorateFilter,
+    area_code: governorateFilter,
     search: debouncedSearch,
     page,
   });
 
-  const { customers: dropdownCustomers, refresh: refreshDropdown } =
+  const { refresh: refreshDropdown } =
     useCustomersDropdown();
 
   const {
@@ -85,21 +86,6 @@ export function CustomersList() {
     null,
   );
 
-
-  const governorateOptions = useMemo(() => {
-    const set = new Set<string>();
-    for (const c of dropdownCustomers) {
-      if (c.governorate && c.governorate.trim()) {
-        set.add(c.governorate.trim());
-      }
-    }
-    for (const c of customers) {
-      if (c.governorate && c.governorate.trim()) {
-        set.add(c.governorate.trim());
-      }
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [dropdownCustomers, customers]);
 
   const sortedCustomers = useMemo(() => {
     if (!sort) {
@@ -343,9 +329,9 @@ export function CustomersList() {
             leadingIcon={<MapPin size={18} strokeWidth={1.75} />}
           >
             <option value="">{t.portal.customers.allGovernorates}</option>
-            {governorateOptions.map((gov) => (
-              <option key={gov} value={gov}>
-                {gov}
+            {AREA_CODES.map((code) => (
+              <option key={code} value={code}>
+                {t.serviceRequests.areas[code]}
               </option>
             ))}
           </Select>

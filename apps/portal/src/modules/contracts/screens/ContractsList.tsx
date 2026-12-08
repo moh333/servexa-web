@@ -36,6 +36,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
   useRole,
+  contractLabel,
 } from '@servexa/shared';
 import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
@@ -234,7 +235,7 @@ export function ContractsList() {
           to={`/contracts/${row.id}`}
           className="portal-entity-cell__link portal-cell-ltr"
         >
-          {row.reference}
+          {contractLabel(row)}
         </Link>
       ),
     },
@@ -573,7 +574,7 @@ export function ContractsList() {
         message={
           deletingContract
             ? interpolate(t.portal.contracts.actions.confirmDeleteMessage, {
-                reference: deletingContract.reference,
+                reference: contractLabel(deletingContract),
               })
             : ''
         }

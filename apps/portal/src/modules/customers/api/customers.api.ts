@@ -13,6 +13,7 @@ import type {
 
 export interface ListCustomersParams {
   governorate?: string;
+  area_code?: string;
   city?: string;
   search?: string;
   page?: number;
@@ -27,6 +28,9 @@ export async function listCustomers(
 
   if (params.governorate && params.governorate.trim()) {
     query.governorate = params.governorate.trim();
+  }
+  if (params.area_code) {
+    query.area_code = params.area_code;
   }
   if (params.city && params.city.trim()) {
     query.city = params.city.trim();

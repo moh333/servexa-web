@@ -1,11 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, CalendarPlus, Columns3, List } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Columns3, FileStack, List } from 'lucide-react';
 import { Tabs, useLocale, useRole, type TabItem } from '@servexa/shared';
 
-type VisitsSection = 'list' | 'board' | 'calendar' | 'schedule';
+type VisitsSection = 'list' | 'requests' | 'board' | 'calendar' | 'schedule';
 
 const SECTION_PATHS: Record<VisitsSection, string> = {
   list: '/visits',
+  requests: '/visits/requests',
   board: '/visits/board',
   calendar: '/visits/calendar',
   schedule: '/visits/schedule',
@@ -21,6 +22,11 @@ export function VisitsNav() {
 
   const items: TabItem<VisitsSection>[] = [
     { key: 'list', label: tabs.list, icon: <List size={16} strokeWidth={1.75} /> },
+    {
+      key: 'requests',
+      label: t.serviceRequests.tab,
+      icon: <FileStack size={16} strokeWidth={1.75} />,
+    },
     { key: 'board', label: tabs.board, icon: <Columns3 size={16} strokeWidth={1.75} /> },
     {
       key: 'calendar',

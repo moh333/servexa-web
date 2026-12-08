@@ -11,16 +11,19 @@ import {
   type ParsedApiError,
   serialText,
 } from '@servexa/shared';
-import { VISIT_TYPES } from '../constants';
 import { useCustomerDevices } from '../hooks/useCustomerDevices';
-import type { EngineerOption, Visit, VisitPayload, VisitTypeValue } from '../types';
+import { useOpenRequests } from '../hooks/useOpenRequests';
+import type { EngineerOption, NewVisitPayload, Visit, VisitPayload } from '../types';
 import { fieldErrorFrom } from '../utils';
 import { FormErrorAlert } from './FormErrorAlert';
+import { OpenRequestChoice, type RequestChoice } from './OpenRequestChoice';
+import { ReferenceField } from './ReferenceField';
 
 const KNOWN_FIELDS = new Set([
   'device_id',
   'engineer_id',
-  'type',
+  'reference',
+  'request_id',
   'scheduled_at',
   'title',
   'notes',
@@ -38,7 +41,8 @@ export interface VisitFormModalProps {
   engineers: readonly EngineerOption[];
   saving: boolean;
   apiError: ParsedApiError | null;
-  onSubmit: (payload: VisitPayload) => Promise<void>;
+  /** A new visit carries its request (request_id) or a typed reference; an edit neither. */
+  onSubmit: (payload: VisitPayload | NewVisitPayload) => Promise<void>;
   onClose: () => void;
 }
 
@@ -66,9 +70,9 @@ export function VisitFormModal({
   const [engineerId, setEngineerId] = useState<number | ''>(
     initialVisit?.engineer_id ?? '',
   );
-  const [type, setType] = useState<VisitTypeValue>(
-    initialVisit?.type ?? 'preventive',
-  );
+  const [reference, setReference] = useState<string>('');
+  // Null until the user answers; the first open request is the suggestion
+  const [choice, setChoice] = useState<RequestChoice | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string>(
     isoToLocalDateTime(initialVisit?.scheduled_at),
   );
@@ -76,6 +80,9 @@ export function VisitFormModal({
   const [notes, setNotes] = useState<string>(initialVisit?.notes ?? '');
 
   const { devices, loading: devicesLoading } = useCustomerDevices(customerId);
+  const { requests: openRequests, loading: requestsLoading } = useOpenRequests(
+    isEdit ? '' : deviceId,
+  );
 
   if (!open) {
     return null;
@@ -96,16 +103,31 @@ export function VisitFormModal({
         ]
       : engineers;
 
+  const firstOpen = openRequests[0];
+  const effectiveChoice: RequestChoice =
+    choice ?? (firstOpen ? { kind: 'follow_up', requestId: firstOpen.id } : { kind: 'new' });
+  const followUpId =
+    effectiveChoice.kind === 'follow_up' &&
+    openRequests.some((request) => request.id === effectiveChoice.requestId)
+      ? effectiveChoice.requestId
+      : null;
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await onSubmit({
+    const base: VisitPayload = {
       device_id: Number(deviceId),
       engineer_id: Number(engineerId),
-      type,
       scheduled_at: scheduledAt ? localDateTimeToIso(scheduledAt) : '',
       title: title.trim() ? title.trim() : null,
       notes: notes.trim() ? notes.trim() : null,
-    });
+    };
+    if (isEdit) {
+      await onSubmit(base);
+    } else if (followUpId !== null) {
+      await onSubmit({ ...base, request_id: followUpId });
+    } else {
+      await onSubmit({ ...base, reference: reference.trim() });
+    }
   };
 
   return (
@@ -150,8 +172,9 @@ export function VisitFormModal({
                 onChange={(e) => {
                   setCustomerId(e.target.value ? Number(e.target.value) : '');
                   setDeviceId('');
+                  setChoice(null);
                 }}
-                disabled={saving}
+                disabled={saving || isEdit}
                 required
               >
                 <option value="">{tv.fields.selectCustomer}</option>
@@ -165,10 +188,11 @@ export function VisitFormModal({
               <Select
                 label={tv.fields.device}
                 value={deviceId === '' ? '' : String(deviceId)}
-                onChange={(e) =>
-                  setDeviceId(e.target.value ? Number(e.target.value) : '')
-                }
-                disabled={saving || customerId === '' || devicesLoading}
+                onChange={(e) => {
+                  setDeviceId(e.target.value ? Number(e.target.value) : '');
+                  setChoice(null);
+                }}
+                disabled={saving || customerId === '' || devicesLoading || isEdit}
                 error={fieldError('device_id')}
                 helperText={
                   customerId === ''
@@ -214,21 +238,6 @@ export function VisitFormModal({
                 ))}
               </Select>
 
-              <Select
-                label={tv.fields.type}
-                value={type}
-                onChange={(e) => setType(e.target.value as VisitTypeValue)}
-                disabled={saving}
-                error={fieldError('type')}
-                required
-              >
-                {VISIT_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {tv.types[value]}
-                  </option>
-                ))}
-              </Select>
-
               <DateTimePicker
                 label={tv.fields.scheduledAt}
                 dateLabel={tv.fields.date}
@@ -250,6 +259,38 @@ export function VisitFormModal({
                 maxLength={255}
               />
             </div>
+
+            {isEdit && initialVisit ? (
+              <p className="portal-visit-form__request-line">
+                <span>{t.serviceRequests.reference}: </span>
+                <bdi dir="ltr" className="portal-visit-ref">
+                  {initialVisit.reference ?? t.serviceRequests.noReference}
+                </bdi>
+                <span className="portal-muted-text"> · {initialVisit.type_label}</span>
+              </p>
+            ) : deviceId !== '' && !requestsLoading ? (
+              <div className="portal-visit-form__request">
+                <OpenRequestChoice
+                  requests={openRequests}
+                  choice={effectiveChoice}
+                  onChange={setChoice}
+                  disabled={saving}
+                />
+                {followUpId === null ? (
+                  <ReferenceField
+                    value={reference}
+                    onChange={setReference}
+                    deviceId={deviceId}
+                    disabled={saving}
+                    error={fieldError('reference')}
+                  />
+                ) : fieldError('request_id') ? (
+                  <p className="ui-field__error" role="alert">
+                    {fieldError('request_id')}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="portal-textarea-field">
               <label className="ui-field__label" htmlFor={`${titleId}-notes`}>

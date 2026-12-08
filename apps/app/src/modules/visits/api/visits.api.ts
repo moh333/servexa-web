@@ -1,12 +1,13 @@
-import { client } from '@servexa/shared';
+import { client, type ReferenceDescription } from '@servexa/shared';
 import type {
+  NewVisitPayload,
+  OpenServiceRequest,
   LastVisit,
   PaginatedVisitsResponse,
   TodayVisitsResponse,
   UnscheduledGroup,
   Visit,
   VisitAttachment,
-  VisitPayload,
   VisitReport,
   VisitResponse,
 } from '../types';
@@ -82,7 +83,7 @@ export async function unscheduleVisit(id: number): Promise<Visit> {
 }
 
 /** Scheduling, for users who hold schedule_visits. */
-export async function createVisit(payload: VisitPayload): Promise<Visit> {
+export async function createVisit(payload: NewVisitPayload): Promise<Visit> {
   const response = await client.post<VisitResponse>('/visits', payload);
   return response.data.data;
 }
@@ -98,6 +99,7 @@ export async function completeVisit(
   report: VisitReport,
   completedAt: string,
   idempotencyKey: string,
+  closeRequest?: boolean,
 ): Promise<Visit> {
   const optional = (value: string) => (value.trim() ? value.trim() : null);
   const response = await client.post<VisitResponse>(
@@ -109,6 +111,7 @@ export async function completeVisit(
       parts_used: optional(report.parts_used),
       customer_signature: optional(report.customer_signature),
       completed_at: completedAt,
+      ...(closeRequest === undefined ? {} : { close_request: closeRequest }),
     },
     { headers: { 'Idempotency-Key': idempotencyKey } },
   );
@@ -160,5 +163,20 @@ export interface EngineerOption {
 
 export async function listEngineerOptions(): Promise<EngineerOption[]> {
   const response = await client.get<{ data: EngineerOption[] }>('/visits/engineers');
+  return response.data.data;
+}
+
+/** The device's open requests: what a new visit may follow up. */
+export async function listOpenRequests(deviceId: number): Promise<OpenServiceRequest[]> {
+  const response = await client.get<{ data: OpenServiceRequest[] }>(`/devices/${deviceId}/open-requests`);
+  return response.data.data;
+}
+
+/** Reads a typed reference: its parts, its problems, and warnings for the device. */
+export async function describeReference(reference: string, deviceId: number, signal?: AbortSignal): Promise<ReferenceDescription> {
+  const response = await client.get<{ data: ReferenceDescription }>('/service-requests/reference', {
+    params: { reference, device_id: deviceId },
+    signal,
+  });
   return response.data.data;
 }

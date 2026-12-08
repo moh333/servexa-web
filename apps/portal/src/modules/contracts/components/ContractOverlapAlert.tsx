@@ -29,7 +29,7 @@ export function ContractOverlapAlert({
             <li key={`${conflict.device_id}-${conflict.contract_id}`}>
               {perConflict ? <span>{messages[index]} </span> : null}
               <Link to={`/contracts/${conflict.contract_id}`} onClick={onNavigate} className="portal-contract-overlap__link">
-                {interpolate(t.portal.contracts.overlap.openContract, { reference: conflict.reference })}
+                {interpolate(t.portal.contracts.overlap.openContract, { reference: conflict.reference ?? `#${conflict.contract_id}` })}
               </Link>
             </li>
           ))}

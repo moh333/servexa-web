@@ -11,6 +11,7 @@ import {
   StatusBadge,
   WarrantyBadge,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { formatCoverage, useLocale, useRole } from '@servexa/shared';
@@ -103,7 +104,7 @@ export function DeviceDetail() {
                     <span className="device-detail-contract">
                       <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>
-                        <bdi dir="ltr">{device.active_contract.reference}</bdi> ({formatCoverage(device.active_contract)})
+                        <bdi dir="ltr">{contractLabel(device.active_contract)}</bdi> ({formatCoverage(device.active_contract)})
                       </span>
                     </span>
                   ) : (

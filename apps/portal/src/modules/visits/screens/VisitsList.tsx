@@ -47,6 +47,7 @@ import { useEngineers } from '../hooks/useEngineers';
 import { useVisitMutations } from '../hooks/useVisitMutations';
 import { useVisits } from '../hooks/useVisits';
 import type {
+  NewVisitPayload,
   Visit,
   VisitPayload,
   VisitStatusValue,
@@ -146,12 +147,12 @@ export function VisitsList() {
   const visitName = (visit: Visit) =>
     visit.title || visit.device?.name || `#${visit.id}`;
 
-  const handleSubmitForm = async (payload: VisitPayload) => {
+  const handleSubmitForm = async (payload: VisitPayload | NewVisitPayload) => {
     try {
       if (editingVisit) {
         await update(editingVisit.id, payload);
       } else {
-        await create(payload);
+        await create(payload as NewVisitPayload);
       }
       setFormOpen(false);
       setEditingVisit(null);
@@ -222,6 +223,19 @@ export function VisitsList() {
           </span>
         </Link>
       ),
+    },
+    {
+      key: 'reference',
+      header: t.serviceRequests.columns.reference,
+      sortable: false,
+      render: (row) =>
+        row.reference ? (
+          <Link to={`/visits/requests/${row.request_id}`} className="portal-entity-cell__link">
+            <bdi dir="ltr" className="portal-visit-ref">{row.reference}</bdi>
+          </Link>
+        ) : (
+          <span className="portal-muted-text">{t.serviceRequests.noReference}</span>
+        ),
     },
     {
       key: 'customer',

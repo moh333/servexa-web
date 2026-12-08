@@ -33,6 +33,7 @@ import {
   type DataTableSortState,
   useRole,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { MenuItem, MenuSeparator, RowMenu } from '../../../ui/Menu';
 import { FilterTile } from '../../../ui/FilterTile';
@@ -231,7 +232,7 @@ export function DevicesList() {
             to={`/contracts/${row.active_contract.id}`}
             className="portal-entity-cell__link portal-cell-ltr"
           >
-            {row.active_contract.reference}
+            {contractLabel(row.active_contract)}
           </Link>
         ) : (
           <span className="portal-muted-text">

@@ -163,7 +163,7 @@ export function AttentionBand({ atRisk, attention, attentionError, date, alertDa
         primary: contract.customer_name ?? notSpecified,
         secondary: (
           <>
-            <bdi className="portal-attn-row__ref">{contract.reference}</bdi>
+            <bdi className="portal-attn-row__ref">{contract.label}</bdi>
             <time dateTime={contract.ends_at}>{formatDate(contract.ends_at, locale)}</time>
           </>
         ),

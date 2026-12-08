@@ -54,8 +54,8 @@ function visit(id: number, time: string, status: Visit['status'], extra: Partial
     device: null,
     engineer_id: 7,
     engineer: null,
-    type: 'preventive',
-    type_label: 'Preventive',
+    type: 'periodic_maintenance',
+    type_label: 'Periodic Maintenance',
     title: null,
     scheduled_at: `2026-12-04T${time}:00.000Z`,
     completed_at: null,
@@ -126,7 +126,7 @@ test('call and directions links', () => {
 
 test('the day counts its visits by state, and the greeting follows the hour', async () => {
   const { arrangeDay: arrange, dayPart } = await import('../src/modules/visits/lib/day.ts');
-  const base = { device_id: 1, device: null, engineer_id: 1, engineer: null, type: 'preventive', type_label: '', title: null, completed_at: null, status_label: '', findings: null, actions_taken: null, parts_used: null, customer_signature: null, notes: null } as const;
+  const base = { device_id: 1, device: null, engineer_id: 1, engineer: null, type: 'periodic_maintenance', type_label: '', title: null, completed_at: null, status_label: '', findings: null, actions_taken: null, parts_used: null, customer_signature: null, notes: null } as const;
   const day = arrange(
     [
       { ...base, id: 1, scheduled_at: '2026-12-05T08:00:00Z', status: 'completed' },

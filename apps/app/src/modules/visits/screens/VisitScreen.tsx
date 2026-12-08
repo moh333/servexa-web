@@ -30,6 +30,7 @@ import { PushPrompt } from '../../notifications/components/PushPrompt';
 import { queueArrival, queueCompletion, retryOutboxItem, type OutboxItem } from '../../../offline/outbox';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { PhotoSection } from '../components/PhotoSection';
+import { RequestCard } from '../components/RequestCard';
 import { ReportValue, VisitFacts } from '../components/VisitFacts';
 import { VisitStateChip } from '../components/VisitStateChip';
 import { useReportDraft } from '../hooks/useReportDraft';
@@ -317,6 +318,10 @@ function OnSite({
   const { report, setField, ready, savedAt } = useReportDraft(visit);
   const [findingsError, setFindingsError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
+  // A repair stays open unless the engineer says the fault is resolved; other jobs close
+  const closesByDefault = visit.type !== 'repair';
+  const [closeRequest, setCloseRequest] = useState<boolean>(closesByDefault);
+  const requestOpen = visit.request?.status === 'open';
 
   const handleFinish = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -332,7 +337,7 @@ function OnSite({
         // Resend with the report as corrected
         await retryOutboxItem(completion.seq, report);
       } else {
-        await queueCompletion(visit.id, report);
+        await queueCompletion(visit.id, report, requestOpen ? closeRequest : undefined);
       }
     } finally {
       setBusy(false);
@@ -359,6 +364,8 @@ function OnSite({
           <span className="field-alert__text">{interpolate(tv.rejectedReport, { message: completion.error ?? '' })}</span>
         </div>
       ) : null}
+
+      {canWork ? <RequestCard visit={visit} /> : null}
 
       {canWork ? (
         <form className="field-card field-report" onSubmit={(event) => void handleFinish(event)} noValidate>
@@ -427,6 +434,23 @@ function OnSite({
           ) : null}
 
           <PhotoSection visitId={visit.id} editable />
+
+          {requestOpen ? (
+            <fieldset className="field-close-request" disabled={!ready}>
+              <legend className="field-input__label">{t.serviceRequests.close.label}</legend>
+              <label className="field-request-choice__option">
+                <input type="radio" name="close-request" checked={closeRequest} onChange={() => setCloseRequest(true)} />
+                <span>{closesByDefault ? t.serviceRequests.close.label : t.serviceRequests.close.resolved}</span>
+              </label>
+              <label className="field-request-choice__option">
+                <input type="radio" name="close-request" checked={!closeRequest} onChange={() => setCloseRequest(false)} />
+                <span>{t.serviceRequests.close.keepOpen}</span>
+              </label>
+              <p className="field-request-choice__meta">
+                {closesByDefault ? t.serviceRequests.close.defaultClose : t.serviceRequests.close.repairHint}
+              </p>
+            </fieldset>
+          ) : null}
 
           <div className="field-cta">
             <Button

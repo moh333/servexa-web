@@ -1,4 +1,4 @@
-import type { CoverageType } from '@servexa/shared';
+import type { AreaCode, CoverageType } from '@servexa/shared';
 export interface PaginationMeta {
   current_page: number;
   last_page: number;
@@ -13,6 +13,8 @@ export interface Customer {
   name: string;
   city: string;
   governorate: string | null;
+  /** One of the 27 governorates; null when the governorate text matched none. */
+  area_code: AreaCode | null;
   address: string | null;
   phone: string | null;
   active_contracts_count: number;
@@ -25,6 +27,9 @@ export interface CustomerPayload {
   code: string | null;
   name: string;
   city: string;
+  /** Chosen from the 27; the server names the governorate after it. */
+  area_code: AreaCode | null;
+  /** Only to keep a governorate that matched none of the 27. */
   governorate: string | null;
   address: string | null;
   phone: string | null;
@@ -46,7 +51,7 @@ export interface CustomerDropdownResponse {
 export interface CustomerTabContract {
   id: number;
   customer_id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;
@@ -76,7 +81,7 @@ export interface CustomerTabDevice {
   status_label: string;
   active_contract: {
     id: number;
-    reference: string;
+    reference: string | null;
     coverage_type: CoverageType;
     coverage_type_label: string;
     certificate_number: string | null;

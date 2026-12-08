@@ -1,8 +1,13 @@
 import axios from 'axios';
 import { apiError, client, viewerTimezone, type ParsedApiError } from '@servexa/shared';
+import type { ReferenceDescription, ReferenceWarning } from '@servexa/shared';
 import type {
   BoardColumn,
   BulkVisitPayload,
+  CreatedVisit,
+  NewVisitPayload,
+  PaginatedServiceRequestsResponse,
+  ServiceRequest,
   EngineerOption,
   PaginatedVisitsResponse,
   ScheduleVisit,
@@ -74,9 +79,13 @@ export async function getVisit(id: number): Promise<Visit> {
   return response.data.data;
 }
 
-export async function createVisit(payload: VisitPayload): Promise<Visit> {
-  const response = await client.post<VisitResponse>('/visits', payload);
-  return response.data.data;
+/** The visit, and any warning it saved past (a reference naming another governorate). */
+export async function createVisit(payload: NewVisitPayload): Promise<CreatedVisit> {
+  const response = await client.post<VisitResponse & { warnings?: ReferenceWarning[] }>(
+    '/visits',
+    payload,
+  );
+  return { visit: response.data.data, warnings: response.data.warnings ?? [] };
 }
 
 export async function updateVisit(
@@ -198,4 +207,79 @@ export async function deleteVisitAttachment(
   attachmentId: number,
 ): Promise<void> {
   await client.delete(`/visits/${visitId}/attachments/${attachmentId}`);
+}
+
+/** Reads a typed reference: its parts, what is wrong with it, and warnings for the device. */
+export async function describeReference(
+  reference: string,
+  deviceId: number | null,
+  signal?: AbortSignal,
+): Promise<ReferenceDescription> {
+  const response = await client.get<{ data: ReferenceDescription }>(
+    '/service-requests/reference',
+    { params: deviceId ? { reference, device_id: deviceId } : { reference }, signal },
+  );
+  return response.data.data;
+}
+
+/** The device's open requests: what a new visit may follow up. */
+export async function listOpenRequests(deviceId: number): Promise<ServiceRequest[]> {
+  const response = await client.get<{ data: ServiceRequest[] }>(
+    `/devices/${deviceId}/open-requests`,
+  );
+  return response.data.data;
+}
+
+export interface ListServiceRequestsParams {
+  type?: string;
+  status?: string;
+  area_code?: string;
+  customer_id?: number | '';
+  device_id?: number | '';
+  opened_from?: string;
+  opened_to?: string;
+  search?: string;
+  page?: number;
+}
+
+export async function listServiceRequests(
+  params: ListServiceRequestsParams = {},
+): Promise<PaginatedServiceRequestsResponse> {
+  const query: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== '' && value !== undefined && value !== null && !(key === 'page' && value === 1)) {
+      query[key] = value as string | number;
+    }
+  }
+  const response = await client.get<PaginatedServiceRequestsResponse>('/service-requests', {
+    params: query,
+  });
+  return response.data;
+}
+
+export async function getServiceRequest(id: number): Promise<ServiceRequest> {
+  const response = await client.get<{ data: ServiceRequest }>(`/service-requests/${id}`);
+  return response.data.data;
+}
+
+/** Records the reference of a request opened without one. */
+export async function setServiceRequestReference(
+  id: number,
+  reference: string,
+): Promise<{ request: ServiceRequest; warnings: ReferenceWarning[] }> {
+  const response = await client.patch<{ data: ServiceRequest; warnings?: ReferenceWarning[] }>(
+    `/service-requests/${id}`,
+    { reference },
+  );
+  return { request: response.data.data, warnings: response.data.warnings ?? [] };
+}
+
+export async function closeServiceRequest(id: number): Promise<ServiceRequest> {
+  const response = await client.post<{ data: ServiceRequest }>(`/service-requests/${id}/close`);
+  return response.data.data;
+}
+
+export async function reopenServiceRequest(id: number): Promise<ServiceRequest> {
+  const response = await client.post<{ data: ServiceRequest }>(`/service-requests/${id}/reopen`);
+  return response.data.data;
 }

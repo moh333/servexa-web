@@ -33,6 +33,7 @@ import {
   type ParsedApiError,
   apiError as parseApiError,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { deleteVisitAttachment } from '../api/visits.api';
@@ -216,6 +217,15 @@ export function VisitDetail() {
           <>
             <StatusBadge status={visit.status} label={visit.status_label} />
             <span className="portal-visit-type-chip">{visit.type_label}</span>
+            <Link
+              to={`/visits/requests/${visit.request_id}`}
+              className="portal-entity-cell__link"
+              title={t.serviceRequests.reference}
+            >
+              <bdi dir="ltr" className="portal-visit-ref">
+                {visit.reference ?? t.serviceRequests.noReference}
+              </bdi>
+            </Link>
           </>
         }
         actions={
@@ -331,7 +341,7 @@ export function VisitDetail() {
                       to={`/contracts/${visit.contract.id}`}
                       className="portal-entity-cell__link portal-cell-ltr"
                     >
-                      {visit.contract.reference}
+                      {contractLabel(visit.contract)}
                     </Link>
                     <span className="portal-entity-cell__code">
                       <Coverage coverage={visit.contract} />

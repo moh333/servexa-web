@@ -248,10 +248,10 @@
   --attention-surface: light-dark(var(--white), var(--pine-base));
   --attention-rule: light-dark(var(--red-700), var(--red-coral));
 
-  /* Chart. Preventive on card 4.28 · 7.60; corrective 12.22 · 3.40;
+  /* Chart. Periodic maintenance on card 4.28 · 7.60; repair 12.22 · 3.40;
      between them 2.85 · 2.23, plus position (above / below the baseline). */
-  --chart-preventive: light-dark(var(--teal-deep), var(--teal-chart-dark));
-  --chart-corrective: light-dark(var(--brand-ink), var(--pine-chart-slate));
+  --chart-periodic: light-dark(var(--teal-deep), var(--teal-chart-dark));
+  --chart-repair: light-dark(var(--brand-ink), var(--pine-chart-slate));
   --chart-grid: light-dark(var(--mist-150), var(--pine-line));
   --chart-baseline: light-dark(var(--brand-slate), var(--pine-text-subtle));
 

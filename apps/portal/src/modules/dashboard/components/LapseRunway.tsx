@@ -139,7 +139,7 @@ export function LapseRunway({ contracts, total, windowDays, today, listError }: 
                             {contract.customer_name ?? t.portal.common.notSpecified}
                           </span>
                           <span className="portal-attn-row__secondary">
-                            <bdi className="portal-attn-row__ref">{contract.reference}</bdi>
+                            <bdi className="portal-attn-row__ref">{contract.label}</bdi>
                             <time dateTime={contract.ends_at}>
                               {formatDate(contract.ends_at, locale)}
                             </time>

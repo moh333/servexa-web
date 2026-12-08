@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
-import { SerialNumber, formatDate, formatTime, useLocale, formatMonth, interpolate } from '@servexa/shared';
+import { SerialNumber, formatDate, formatTime, useLocale, formatMonth, interpolate, contractLabel } from '@servexa/shared';
 import { isOverdue } from '../lib/day';
 import type { Visit } from '../types';
 import { VisitStateChip } from './VisitStateChip';
@@ -31,6 +31,14 @@ export const VisitListRow = memo(function VisitListRow({ visit }: { visit: Visit
         </span>
       </span>
       <span className="field-vrow__customer">{visit.customer?.name ?? t.field.visit.noValue}</span>
+      {visit.reference ? (
+        <span className="field-vrow__device">
+          <span className="field-visually-hidden">{t.serviceRequests.reference}: </span>
+          <bdi dir="ltr" className="field-request-ref">{visit.reference}</bdi>
+          {' · '}
+          {visit.type_label}
+        </span>
+      ) : null}
       <span className="field-vrow__device">
         <bdi>{visit.device?.name ?? t.field.visit.noValue}</bdi>
         {' · '}
@@ -41,7 +49,7 @@ export const VisitListRow = memo(function VisitListRow({ visit }: { visit: Visit
         {visit.contract ? (
           <>
             <span className="field-visually-hidden">{tv.contract}: </span>
-            <bdi dir="ltr">{visit.contract.reference}</bdi>
+            <bdi dir="ltr">{contractLabel(visit.contract)}</bdi>
           </>
         ) : (
           <span className="field-vrow__muted">{tv.noContract}</span>

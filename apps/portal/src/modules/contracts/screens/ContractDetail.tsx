@@ -26,7 +26,6 @@ import {
   PageHeader,
   Spinner,
   StatusBadge,
-  describeReference,
   formatDate,
   formatNumber,
   interpolate,
@@ -34,6 +33,7 @@ import {
   type DataTableColumn,
   useRole,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { ContractDevicePickerModal } from '../components/ContractDevicePickerModal';
@@ -204,14 +204,7 @@ export function ContractDetail() {
             <span>{t.portal.contracts.backToContracts}</span>
           </Link>
         }
-        title={<span className="portal-cell-ltr">{contract.reference}</span>}
-        subtitle={
-          contract.reference_parts ? (
-            <span title={t.contracts.referenceDecodedLabel}>
-              {describeReference(contract.reference_parts, t.contracts.referenceDecoded, (n) => formatNumber(n, locale))}
-            </span>
-          ) : undefined
-        }
+        title={<span className="portal-cell-ltr">{contractLabel(contract)}</span>}
         meta={
           <StatusBadge
             status={contract.status}
@@ -423,7 +416,7 @@ export function ContractDetail() {
           detachingDevice
             ? interpolate(t.portal.contracts.detail.confirmDetachMessage, {
                 name: detachingDevice.name,
-                reference: contract.reference,
+                reference: contractLabel(contract),
               })
             : ''
         }

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ClipboardList, Cpu, FileText, MapPin, Phone, User } from 'lucide-react';
-import { formatDate, interpolate, useLocale, SerialNumber } from '@servexa/shared';
+import { formatDate, interpolate, useLocale, SerialNumber, contractLabel } from '@servexa/shared';
 import { useLastVisit } from '../hooks/useVisitData';
+import { RequestCard } from './RequestCard';
 import { addressParts, mapsHref, telHref } from '../lib/day';
 import type { Visit } from '../types';
 
@@ -59,6 +60,8 @@ export function VisitFacts({ visit }: { visit: Visit }) {
         ) : null}
       </section>
 
+      <RequestCard visit={visit} />
+
       <section className="field-card" aria-label={tv.device}>
         <Link to={`/devices/${visit.device_id}`} className="field-fact field-fact--link">
           <Cpu size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -77,7 +80,7 @@ export function VisitFacts({ visit }: { visit: Visit }) {
               <span className="field-fact__body">
                 <span className="field-fact__label">{tv.contract}</span>
                 <span className="field-fact__value">
-                  <bdi dir="ltr">{visit.contract.reference}</bdi>
+                  <bdi dir="ltr">{contractLabel(visit.contract)}</bdi>
                   {' · '}
                   {visit.contract.coverage_type_label}
                 </span>

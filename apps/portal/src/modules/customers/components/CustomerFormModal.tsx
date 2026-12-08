@@ -9,9 +9,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AREA_CODES,
   Button,
   Input,
+  Select,
+  isAreaCode,
+  interpolate,
   useLocale,
+  type AreaCode,
   type ParsedApiError,
 } from '@servexa/shared';
 import type { Customer, CustomerPayload } from '../types';
@@ -22,6 +27,7 @@ const KNOWN_CUSTOMER_FIELDS = new Set([
   'name',
   'city',
   'governorate',
+  'area_code',
   'address',
   'phone',
 ]);
@@ -49,9 +55,14 @@ export function CustomerFormModal({
 
   const [name, setName] = useState<string>(() => initialCustomer?.name ?? '');
   const [code, setCode] = useState<string>(() => initialCustomer?.code ?? '');
-  const [governorate, setGovernorate] = useState<string>(
-    () => initialCustomer?.governorate ?? '',
+  const [areaCode, setAreaCode] = useState<AreaCode | ''>(() =>
+    isAreaCode(initialCustomer?.area_code) ? initialCustomer.area_code : '',
   );
+  // A governorate typed before the 27 were a list, that matched none of them
+  const unmatchedGovernorate =
+    initialCustomer && !initialCustomer.area_code && initialCustomer.governorate?.trim()
+      ? initialCustomer.governorate.trim()
+      : null;
   const [city, setCity] = useState<string>(() => initialCustomer?.city ?? '');
   const [phone, setPhone] = useState<string>(
     () => initialCustomer?.phone ?? '',
@@ -88,7 +99,8 @@ export function CustomerFormModal({
     await onSubmit({
       name: name.trim(),
       code: code.trim() ? code.trim() : null,
-      governorate: governorate.trim() ? governorate.trim() : null,
+      area_code: areaCode === '' ? null : areaCode,
+      governorate: areaCode === '' ? unmatchedGovernorate : null,
       city: city.trim(),
       phone: phone.trim() ? phone.trim() : null,
       address: address.trim() ? address.trim() : null,
@@ -169,15 +181,25 @@ export function CustomerFormModal({
                 disabled={saving}
               />
 
-              <Input
+              <Select
                 label={t.portal.customers.fields.governorate}
-                placeholder={t.portal.customers.fields.governoratePlaceholder}
-                value={governorate}
-                onChange={(e) => setGovernorate(e.target.value)}
+                value={areaCode}
+                onChange={(e) => setAreaCode(isAreaCode(e.target.value) ? e.target.value : '')}
                 leadingIcon={<MapPin size={20} strokeWidth={1.75} />}
-                error={fieldError('governorate')}
+                error={fieldError('area_code') ?? fieldError('governorate')}
                 disabled={saving}
-              />
+              >
+                <option value="">
+                  {unmatchedGovernorate
+                    ? interpolate(t.portal.customers.fields.unmatchedGovernorate, { name: unmatchedGovernorate })
+                    : t.portal.customers.fields.selectGovernorate}
+                </option>
+                {AREA_CODES.map((code) => (
+                  <option key={code} value={code}>
+                    {t.serviceRequests.areas[code]}
+                  </option>
+                ))}
+              </Select>
 
               <Input
                 label={t.portal.customers.fields.city}

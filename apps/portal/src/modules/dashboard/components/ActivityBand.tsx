@@ -3,12 +3,12 @@ import { formatDuration } from '../../visits/utils';
 import type { DashboardActivity, TrendWeek } from '../types';
 import { TrendChart } from './TrendChart';
 
-/** Preventive share of preventive + corrective, in whole percent; null with no visits. */
-function preventiveShare(weeks: readonly TrendWeek[]): number | null {
-  const preventive = weeks.reduce((sum, w) => sum + w.preventive, 0);
-  const corrective = weeks.reduce((sum, w) => sum + w.corrective, 0);
-  const total = preventive + corrective;
-  return total === 0 ? null : Math.round((preventive / total) * 100);
+/** Periodic maintenance share of periodic maintenance + repair, in whole percent; null with no visits. */
+function periodicShare(weeks: readonly TrendWeek[]): number | null {
+  const periodic = weeks.reduce((sum, w) => sum + w.periodic_maintenance, 0);
+  const repair = weeks.reduce((sum, w) => sum + w.repair, 0);
+  const total = periodic + repair;
+  return total === 0 ? null : Math.round((periodic / total) * 100);
 }
 
 interface ActivityBandProps {
@@ -17,7 +17,7 @@ interface ActivityBandProps {
 }
 
 /**
- * How the maintenance is working. The headline is the preventive share,
+ * How the maintenance is working. The headline is the periodic maintenance share,
  * the one ratio that says whether planned work is keeping breakdowns down,
  * with its movement against the six weeks before.
  */
@@ -29,10 +29,10 @@ export function ActivityBand({ activity, weeks }: ActivityBandProps) {
   const percent = (value: number | null) =>
     value === null ? td.notAvailable : interpolate(td.percent, { n: n(value) });
 
-  const share = preventiveShare(weeks);
+  const share = periodicShare(weeks);
   const half = Math.floor(weeks.length / 2);
-  const before = preventiveShare(weeks.slice(0, half));
-  const recent = preventiveShare(weeks.slice(half));
+  const before = periodicShare(weeks.slice(0, half));
+  const recent = periodicShare(weeks.slice(half));
   const delta = before !== null && recent !== null ? recent - before : null;
   const empty = activity.visits_last_30_days === 0;
 
@@ -93,6 +93,14 @@ export function ActivityBand({ activity, weeks }: ActivityBandProps) {
               <dd data-numeric>
                 {formatDuration(activity.avg_duration_minutes, t.portal.visits, locale) ??
                   td.notAvailable}
+              </dd>
+            </div>
+            <div title={ta.repairVisitsPerRequestHint}>
+              <dt>{ta.repairVisitsPerRequest}</dt>
+              <dd data-numeric>
+                {activity.repair_visits_per_request === null
+                  ? td.notAvailable
+                  : n(activity.repair_visits_per_request)}
               </dd>
             </div>
           </dl>

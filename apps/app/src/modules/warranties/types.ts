@@ -24,7 +24,7 @@ export interface WarrantyCustomerSummary {
 
 export interface WarrantyActiveContract {
   id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;

@@ -22,12 +22,15 @@ const GET_VISITS = {
   orderBy: ['scheduled_at', 'created_at', 'status', 'action'],
   direction: ['asc', 'desc'],
   status: ['unscheduled', 'scheduled', 'in_progress', 'completed', 'skipped'],
-  type: ['preventive', 'corrective', 'installation', 'warranty_followup'],
+  type: [
+    'installation', 'periodic_maintenance', 'repair', 'connectivity', 'upgrade',
+    'training', 'support', 'workshop', 'evaluation', 'inspection',
+  ],
   perPage: { min: 1, max: 50 },
   /** Accepted with a format rule (integer, date, string) rather than a list. */
   freeForm: [
     'device', 'device_id', 'customer', 'customer_id', 'contract_id', 'engineer_id', 'assigned_to',
-    'search', 'scheduled_from', 'scheduled_to',
+    'request_id', 'search', 'scheduled_from', 'scheduled_to',
   ],
 } as const;
 
@@ -124,8 +127,8 @@ test('the mirrored contract matches the API source', { skip: existsSync(requestF
   assert.deepEqual([...inList('direction')].sort(), [...GET_VISITS.direction].sort());
   assert.match(ruleFor('status'), /VisitStatus::values\(\)/);
   assert.deepEqual(enumValues('app/Modules/Visits/Enums/VisitStatus.php').sort(), [...GET_VISITS.status].sort());
-  assert.match(ruleFor('type'), /VisitType::values\(\)/);
-  assert.deepEqual(enumValues('app/Modules/Visits/Enums/VisitType.php').sort(), [...GET_VISITS.type].sort());
+  assert.match(ruleFor('type'), /JobType::values\(\)/);
+  assert.deepEqual(enumValues('app/Modules/Visits/Enums/JobType.php').sort(), [...GET_VISITS.type].sort());
   assert.match(ruleFor('per_page'), new RegExp(`'min:${GET_VISITS.perPage.min}'.*'max:${GET_VISITS.perPage.max}'`));
 
   const ruleNames = [...rules.matchAll(/^\s*'(\w+)' => \[/gm)].map((match) => match[1]);

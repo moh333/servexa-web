@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Building2, Calendar, FileText } from 'lucide-react';
-import { formatCoverage, useLocale, SerialNumber } from '@servexa/shared';
+import { formatCoverage, useLocale, SerialNumber, contractLabel } from '@servexa/shared';
 import { formatDate, selectPlural } from '@servexa/shared';
 import type { WarrantyDevice, WarrantyUrgencyTone } from '../types';
 import '../warranties.css';
@@ -66,7 +66,7 @@ export const WarrantyRow = memo(function WarrantyRow({ device, onSelect }: Warra
             <span className="warranty-row__chip">
               <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
               <bdi dir="ltr" className="warranty-row__contract-ref">
-                {device.active_contract.reference}
+                {contractLabel(device.active_contract)}
               </bdi>
               <span>({formatCoverage(device.active_contract)})</span>
             </span>

@@ -5,19 +5,30 @@ import {
   Button,
   DateTimePicker,
   apiError,
+  describeReference as describeParts,
+  formatDate,
+  formatNumber,
+  interpolate,
   localDateTimeToIso,
+  normaliseReference,
   useAuthContext,
+  useDebounce,
   useLocale,
   useRole,
   type ParsedApiError,
+  type ReferenceDescription,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
-import { createVisit, listEngineerOptions, type EngineerOption } from '../api/visits.api';
-import type { VisitType } from '../types';
+import {
+  createVisit,
+  describeReference,
+  listEngineerOptions,
+  listOpenRequests,
+  type EngineerOption,
+} from '../api/visits.api';
+import type { OpenServiceRequest } from '../types';
 import '../visits.css';
 import { AppHeader } from '../../../app/AppHeader';
-
-const VISIT_TYPES: readonly VisitType[] = ['preventive', 'corrective', 'installation', 'warranty_followup'];
 
 /**
  * Scheduling a visit on a device: there only for users whose role holds
@@ -43,7 +54,10 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
 
   const [engineers, setEngineers] = useState<EngineerOption[]>(() => (user ? [{ id: user.id, name: user.name }] : []));
   const [engineerId, setEngineerId] = useState<number | null>(user?.id ?? null);
-  const [type, setType] = useState<VisitType>('preventive');
+  const [openRequests, setOpenRequests] = useState<OpenServiceRequest[] | null>(null);
+  // null: not answered yet, so the first open request is the suggestion
+  const [followUpId, setFollowUpId] = useState<number | 'new' | null>(null);
+  const [reference, setReference] = useState<string>('');
   const [when, setWhen] = useState<string>('');
   const [title, setTitle] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
@@ -68,6 +82,26 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    listOpenRequests(deviceId)
+      .then((requests) => {
+        if (active) {
+          setOpenRequests(requests);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setOpenRequests([]);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [deviceId]);
+
+  const chosenRequestId =
+    followUpId === 'new' ? null : (followUpId ?? openRequests?.[0]?.id ?? null);
   const fieldError = (key: string) => error?.errors?.[key]?.join(' ');
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -80,14 +114,16 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
     setSaving(true);
     setError(null);
     try {
-      const visit = await createVisit({
+      const base = {
         device_id: deviceId,
         engineer_id: engineerId ?? user?.id ?? 0,
-        type,
         title: title.trim() ? title.trim() : null,
         notes: notes.trim() ? notes.trim() : null,
         scheduled_at: localDateTimeToIso(when),
-      });
+      };
+      const visit = await createVisit(
+        chosenRequestId !== null ? { ...base, request_id: chosenRequestId } : { ...base, reference: reference.trim() },
+      );
       navigate(`/visits/${visit.id}`, { replace: true });
     } catch (err: unknown) {
       setError(apiError(err));
@@ -121,16 +157,27 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
             {fieldError('engineer_id') ? <span className="field-input__error">{fieldError('engineer_id')}</span> : null}
           </label>
 
-          <label className="field-input">
-            <span className="field-input__label">{ts.type}</span>
-            <select value={type} onChange={(event) => setType(event.target.value as VisitType)} disabled={saving}>
-              {VISIT_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {t.visits.types[value]}
-                </option>
-              ))}
-            </select>
-          </label>
+          {openRequests && openRequests.length > 0 ? (
+            <OpenRequestQuestion
+              requests={openRequests}
+              chosenId={chosenRequestId}
+              onChoose={setFollowUpId}
+              disabled={saving}
+            />
+          ) : null}
+
+          {openRequests !== null && chosenRequestId === null ? (
+            <ReferenceInput
+              value={reference}
+              onChange={setReference}
+              deviceId={deviceId}
+              disabled={saving}
+              error={fieldError('reference')}
+            />
+          ) : null}
+          {chosenRequestId !== null && fieldError('request_id') ? (
+            <span className="field-input__error">{fieldError('request_id')}</span>
+          ) : null}
 
           <DateTimePicker
             label={ts.scheduledAt}
@@ -164,5 +211,138 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
 
       <AppNav active="devices" />
     </div>
+  );
+}
+
+/** Asked when the device has an open request: follow it up, or open a new one. */
+function OpenRequestQuestion({
+  requests,
+  chosenId,
+  onChoose,
+  disabled,
+}: {
+  requests: readonly OpenServiceRequest[];
+  chosenId: number | null;
+  onChoose: (id: number | 'new') => void;
+  disabled: boolean;
+}) {
+  const { locale, t } = useLocale();
+  const ts = t.serviceRequests;
+  const tp = ts.openPrompt;
+  const name = (request: OpenServiceRequest) => request.reference ?? ts.withoutReference;
+  const first = requests[0];
+  const chosen = requests.find((request) => request.id === chosenId);
+
+  return (
+    <fieldset className="field-request-choice" disabled={disabled}>
+      <legend className="field-input__label">
+        {requests.length === 1
+          ? interpolate(tp.single, { reference: name(first) })
+          : interpolate(tp.multiple, { n: formatNumber(requests.length, locale) })}
+      </legend>
+      {requests.map((request) => (
+        <label key={request.id} className="field-request-choice__option">
+          <input type="radio" name="request" checked={chosenId === request.id} onChange={() => onChoose(request.id)} />
+          <span>
+            {requests.length === 1 ? (
+              tp.followUp
+            ) : (
+              <>
+                <bdi dir="ltr">{name(request)}</bdi>
+                <span className="field-request-choice__meta">
+                  {interpolate(tp.row, {
+                    type: request.type_label,
+                    date: formatDate(request.opened_on, locale),
+                    n: formatNumber(request.visits_count, locale),
+                  })}
+                </span>
+              </>
+            )}
+          </span>
+        </label>
+      ))}
+      <label className="field-request-choice__option">
+        <input type="radio" name="request" checked={chosenId === null} onChange={() => onChoose('new')} />
+        <span>{tp.newRequest}</span>
+      </label>
+      {chosen ? (
+        <p className="field-request-choice__meta">
+          {interpolate(tp.nextVisit, { n: formatNumber(chosen.visits_count + 1, locale), reference: name(chosen) })}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
+/** The request number, typed in full, read beneath the field as it is typed. */
+function ReferenceInput({
+  value,
+  onChange,
+  deviceId,
+  disabled,
+  error,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  deviceId: number;
+  disabled: boolean;
+  error?: string;
+}) {
+  const { locale, t } = useLocale();
+  const ts = t.serviceRequests;
+  const normalised = normaliseReference(value);
+  const debounced = useDebounce(normalised, 300);
+  const [described, setDescribed] = useState<ReferenceDescription | null>(null);
+
+  useEffect(() => {
+    if (debounced === '') {
+      return;
+    }
+    const controller = new AbortController();
+    describeReference(debounced, deviceId, controller.signal)
+      .then(setDescribed)
+      .catch(() => {
+        // Offline or aborted: the server checks again on save
+      });
+    return () => controller.abort();
+  }, [debounced, deviceId]);
+
+  const current = described && described.reference === normalised ? described : null;
+  const problem = current?.problems[0];
+  const message = error ?? (problem ? ts.problems[problem] : undefined);
+
+  return (
+    <label className="field-input">
+      <span className="field-input__label">{ts.reference}</span>
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={ts.referencePlaceholder}
+        maxLength={20}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        dir="ltr"
+        disabled={disabled}
+        required
+      />
+      <span aria-live="polite">
+        {normalised === '' ? <span className="field-input__hint">{ts.referenceHelper}</span> : null}
+        {current?.parts ? (
+          <span className="field-input__hint">
+            {describeParts(current.parts, ts.decoded, (n) => formatNumber(n, locale))}
+          </span>
+        ) : null}
+        {current && current.problems.length === 0
+          ? current.warnings.map((warning) => (
+              <span key={warning.code} className="field-input__warning" role="status">
+                {warning.message}
+              </span>
+            ))
+          : null}
+      </span>
+      {message ? <span className="field-input__error">{message}</span> : null}
+    </label>
   );
 }

@@ -16,6 +16,7 @@ import {
   useLocale,
   type ParsedApiError,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { AppHeader } from '../../../app/AppHeader';
@@ -172,7 +173,7 @@ function CustomerGroup({ group, onSchedule }: { group: UnscheduledGroup; onSched
                 {ta.serial}: <SerialNumber value={visit.device.serial_number} />
               </span>
               <span>
-                {ta.contract}: {visit.contract ? <bdi dir="ltr">{visit.contract.reference}</bdi> : ta.noContract}
+                {ta.contract}: {visit.contract ? <bdi dir="ltr">{contractLabel(visit.contract)}</bdi> : ta.noContract}
               </span>
             </span>
           </li>

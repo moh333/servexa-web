@@ -133,7 +133,8 @@ export interface ImportRecord {
   reverted_by?: { id: number; name: string | null } | null;
   summary: ImportSummary;
   unknown_columns: string[];
-  created_ids: { customers: number[]; devices: number[]; contracts: number[]; visits?: number[] };
+  /** service_requests: one closed request per device for each Request No. in the sheet. */
+  created_ids: { customers: number[]; devices: number[]; contracts: number[]; visits?: number[]; service_requests?: number[] };
   can_revert: boolean;
   revert_blockers?: RevertBlocker[];
   rows?: ImportRow[];

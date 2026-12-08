@@ -6,14 +6,14 @@ import {
   skipVisit,
   updateVisit,
 } from '../api/visits.api';
-import type { Visit, VisitPayload } from '../types';
+import type { CreatedVisit, NewVisitPayload, Visit, VisitPayload } from '../types';
 
 export interface UseVisitMutationsResult {
   saving: boolean;
   acting: boolean;
   mutationError: ParsedApiError | null;
   clearMutationError: () => void;
-  create: (payload: VisitPayload) => Promise<Visit>;
+  create: (payload: NewVisitPayload) => Promise<CreatedVisit>;
   update: (id: number, payload: Partial<VisitPayload>) => Promise<Visit>;
   skip: (id: number) => Promise<Visit>;
   remove: (id: number) => Promise<void>;
@@ -57,7 +57,7 @@ export function useVisitMutations(): UseVisitMutationsResult {
   }, []);
 
   const create = useCallback(
-    (payload: VisitPayload) => runSaving(() => createVisit(payload)),
+    (payload: NewVisitPayload) => runSaving(() => createVisit(payload)),
     [runSaving],
   );
   const update = useCallback(

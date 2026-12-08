@@ -1,11 +1,8 @@
-import type { CoverageType } from '@servexa/shared';
+import type { AreaCode, CoverageType, JobType, ServiceRequestStatus } from '@servexa/shared';
 import type { ApiMeta } from '@servexa/shared';
 
-export type VisitType =
-  | 'preventive'
-  | 'corrective'
-  | 'installation'
-  | 'warranty_followup';
+/** A visit's type is its request's. */
+export type VisitType = JobType;
 
 export type VisitStatus = 'unscheduled' | 'scheduled' | 'in_progress' | 'completed' | 'skipped';
 
@@ -33,7 +30,7 @@ export interface VisitCustomerSummary {
 
 export interface VisitContractSummary {
   id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;
@@ -63,6 +60,13 @@ export interface Visit {
   engineer_id: number;
   engineer_name?: string | null;
   engineer: VisitEngineerSummary | null;
+  request_id?: number;
+  visit_number?: number;
+  /** The request's reference plus the visit number; null for a request without one. */
+  reference?: string | null;
+  request?: VisitRequestSummary | null;
+  /** On GET /visits/{id}: the request's earlier visits, in order. */
+  earlier_visits?: EarlierVisit[];
   type: VisitType;
   type_label: string;
   title: string | null;
@@ -107,11 +111,51 @@ export interface VisitResponse {
   meta?: ApiMeta;
 }
 
+export interface VisitRequestSummary {
+  id: number;
+  reference: string | null;
+  type: JobType;
+  type_label: string;
+  status: ServiceRequestStatus;
+  status_label: string;
+  opened_on: string;
+  area_code: AreaCode | null;
+}
+
+/** An earlier visit in the same request: what the engineer before found. */
+export interface EarlierVisit {
+  id: number;
+  visit_number: number;
+  reference: string | null;
+  status: VisitStatus;
+  status_label: string;
+  scheduled_at: string | null;
+  completed_at: string | null;
+  engineer_name: string | null;
+  findings: string | null;
+  actions_taken: string | null;
+  parts_used: string | null;
+}
+
+/** One of a device's open requests, as the follow-up question lists them. */
+export interface OpenServiceRequest {
+  id: number;
+  reference: string | null;
+  type: JobType;
+  type_label: string;
+  opened_on: string;
+  visits_count: number;
+  status: ServiceRequestStatus;
+}
+
+/** A new visit joins an open request (a follow-up) or opens one from a typed reference. */
+export type NewVisitPayload = Omit<VisitPayload, 'status' | 'completed_at'> &
+  ({ request_id: number; reference?: never } | { reference: string; request_id?: never });
+
 export interface VisitPayload {
   device_id: number;
   contract_id?: number | null;
   engineer_id: number;
-  type: VisitType;
   title: string | null;
   scheduled_at: string;
   completed_at?: string | null;
@@ -146,6 +190,7 @@ export interface VisitAttachment {
 /** The device's last completed visit: what was found and done. */
 export interface LastVisit {
   id: number;
+  reference?: string | null;
   type: VisitType;
   type_label: string;
   completed_at: string | null;
@@ -159,10 +204,11 @@ export interface LastVisit {
 export interface UnscheduledVisit {
   id: number;
   type: VisitType;
+  reference?: string | null;
   /** YYYY-MM: the month the work is due. */
   due_month: string | null;
   device: { id: number; name: string | null; serial_number: string | null };
-  contract: { id: number; reference: string } | null;
+  contract: { id: number; reference: string | null } | null;
 }
 
 /** One customer's visits awaiting a date: one call, one trip. */

@@ -1,4 +1,10 @@
-import type { CoverageType } from '@servexa/shared';
+import type {
+  AreaCode,
+  CoverageType,
+  JobType,
+  ReferenceWarning,
+  ServiceRequestStatus,
+} from '@servexa/shared';
 
 export interface PaginationMeta {
   current_page: number;
@@ -14,11 +20,8 @@ export type VisitStatusValue =
   | 'completed'
   | 'skipped';
 
-export type VisitTypeValue =
-  | 'preventive'
-  | 'corrective'
-  | 'installation'
-  | 'warranty_followup';
+/** A visit's type is its request's. */
+export type VisitTypeValue = JobType;
 
 export interface VisitDeviceSummary {
   id: number;
@@ -42,7 +45,7 @@ export interface VisitCustomerSummary {
 
 export interface VisitContractSummary {
   id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;
@@ -61,6 +64,13 @@ export interface Visit {
   contract: VisitContractSummary | null;
   engineer_id: number;
   engineer_name: string | null;
+  request_id: number;
+  visit_number: number;
+  /** The request's reference plus the visit number; null for a request without one. */
+  reference: string | null;
+  request: VisitRequestSummary | null;
+  /** On GET /visits/{id}: the request's earlier visits, in order. */
+  earlier_visits?: EarlierVisit[];
   type: VisitTypeValue;
   type_label: string;
   title: string | null;
@@ -91,14 +101,95 @@ export interface VisitResponse {
   data: Visit;
 }
 
+export interface VisitRequestSummary {
+  id: number;
+  reference: string | null;
+  type: JobType;
+  type_label: string;
+  status: ServiceRequestStatus;
+  status_label: string;
+  opened_on: string;
+  area_code: AreaCode | null;
+}
+
+export interface EarlierVisit {
+  id: number;
+  visit_number: number;
+  reference: string | null;
+  status: VisitStatusValue;
+  status_label: string;
+  scheduled_at: string | null;
+  completed_at: string | null;
+  engineer_name: string | null;
+  findings: string | null;
+  actions_taken: string | null;
+  parts_used: string | null;
+}
+
+/** Editing a visit: its request, and so its type, stay. */
 export interface VisitPayload {
   device_id: number;
   engineer_id: number;
-  type: VisitTypeValue;
   /** UTC ISO timestamp. */
   scheduled_at: string;
   title: string | null;
   notes: string | null;
+}
+
+/** A new visit joins an open request (a follow-up) or opens one from a typed reference. */
+export type NewVisitPayload = VisitPayload &
+  ({ request_id: number; reference?: never } | { reference: string | null; request_id?: never });
+
+export interface CreatedVisit {
+  visit: Visit;
+  warnings: ReferenceWarning[];
+}
+
+/** One of the device's open requests, as the follow-up question lists them. */
+export interface ServiceRequest {
+  id: number;
+  reference: string | null;
+  type: JobType;
+  type_letter: string;
+  type_label: string;
+  opened_on: string;
+  area_code: AreaCode | null;
+  area_label: string | null;
+  sequence: number | null;
+  imported_visit_number: number | null;
+  status: ServiceRequestStatus;
+  status_label: string;
+  closed_at: string | null;
+  visits_count: number;
+  customer: { id: number; name: string; area_code: AreaCode | null; governorate: string | null } | null;
+  device: { id: number; name: string; serial_number: string | null; model: string | null } | null;
+  contract: { id: number; reference: string | null; certificate_number: string | null } | null;
+  visits?: ServiceRequestVisit[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ServiceRequestVisit {
+  id: number;
+  visit_number: number;
+  reference: string | null;
+  status: VisitStatusValue;
+  status_label: string;
+  scheduled_at: string | null;
+  due_month: string | null;
+  arrived_at: string | null;
+  completed_at: string | null;
+  engineer_id: number;
+  engineer_name: string | null;
+  findings: string | null;
+  actions_taken: string | null;
+  parts_used: string | null;
+  attachments_count: number;
+}
+
+export interface PaginatedServiceRequestsResponse {
+  data: ServiceRequest[];
+  meta: PaginationMeta;
 }
 
 export interface BulkVisitPayload {
@@ -124,6 +215,7 @@ export interface ScheduleVisit {
   title: string | null;
   type: VisitTypeValue;
   type_label: string | null;
+  reference: string | null;
   status: VisitStatusValue;
   status_label: string | null;
   scheduled_at: string;

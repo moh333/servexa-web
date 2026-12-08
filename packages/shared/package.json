@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./service-requests": "./src/lib/serviceRequests.ts",
     "./src/styles/tokens.css": "./src/styles/tokens.css",
     "./src/styles/base.css": "./src/styles/base.css"
   },

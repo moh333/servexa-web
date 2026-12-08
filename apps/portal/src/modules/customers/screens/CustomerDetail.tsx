@@ -31,6 +31,7 @@ import {
   type TabItem,
   useRole,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import {
   listCustomerContracts,
@@ -182,7 +183,7 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
           to={`/contracts/${row.id}`}
           className="portal-entity-cell__link portal-cell-ltr"
         >
-          {row.reference}
+          {contractLabel(row)}
         </Link>
       ),
     },
@@ -259,7 +260,7 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
             to={`/contracts/${row.active_contract.id}`}
             className="portal-entity-cell__link portal-cell-ltr"
           >
-            {row.active_contract.reference}
+            {contractLabel(row.active_contract)}
           </Link>
         ) : (
           <span className="portal-muted-text">

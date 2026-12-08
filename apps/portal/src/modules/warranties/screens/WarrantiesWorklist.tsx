@@ -15,6 +15,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
   SerialNumber,
+  contractLabel,
 } from '@servexa/shared';
 import {
   getWarrantySummaryWithWindow,
@@ -232,7 +233,7 @@ export function WarrantiesWorklist() {
             to={`/contracts/${row.latest_contract.id}`}
             className="portal-entity-cell__link portal-cell-ltr"
           >
-            {row.latest_contract.reference}
+            {contractLabel(row.latest_contract)}
           </Link>
         ) : (
           <span className="portal-muted-text">{t.portal.devices.noContractCell}</span>
@@ -278,7 +279,7 @@ export function WarrantiesWorklist() {
                   loading={loadingRenewalFor === row.latest_contract.id}
                   disabled={loadingRenewalFor !== null}
                   aria-label={interpolate(tw.renewAria, {
-                    reference: row.latest_contract.reference,
+                    reference: contractLabel(row.latest_contract),
                   })}
                   icon={<RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />}
                   onClick={() => {
@@ -319,7 +320,7 @@ export function WarrantiesWorklist() {
         <div className="portal-alert portal-alert--success" role="status">
           <CheckCircle2 size={20} strokeWidth={1.75} />
           <span>
-            {interpolate(tw.renewed, { reference: renewed.reference })}{' '}
+            {interpolate(tw.renewed, { reference: contractLabel(renewed) })}{' '}
             <Link to={`/contracts/${renewed.id}`}>{tw.openRenewal}</Link>
           </span>
         </div>

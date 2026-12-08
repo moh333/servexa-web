@@ -19,6 +19,8 @@ import { WarrantiesWorklist } from '../modules/warranties';
 import { NotificationsScreen } from '../modules/notifications';
 import {
   BulkSchedule,
+  ServiceRequestDetail,
+  ServiceRequestsList,
   VisitBoard,
   VisitCalendar,
   VisitDetail,
@@ -198,6 +200,22 @@ export function PortalRouter() {
         element={
           <PortalProtectedRoute ability="schedule_visits">
             <BulkSchedule />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/requests"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <ServiceRequestsList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/requests/:id"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <ServiceRequestDetail />
           </PortalProtectedRoute>
         }
       />

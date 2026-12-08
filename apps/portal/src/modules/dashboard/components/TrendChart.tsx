@@ -11,7 +11,7 @@ import type { TrendWeek } from '../types';
 const WIDTH = 640;
 const HEIGHT = 230;
 const PAD_TOP = 22;
-/** Room under the lowest corrective bar for its label and the week labels. */
+/** Room under the lowest repair bar for its label and the week labels. */
 const PAD_BOTTOM = 44;
 const PAD_SIDE = 8;
 /** Gap between each bar and the shared baseline. */
@@ -48,7 +48,7 @@ interface TrendChartProps {
 }
 
 /**
- * Diverging weekly bars: preventive grows up from the baseline, corrective
+ * Diverging weekly bars: periodic maintenance grows up from the baseline, repair
  * hangs below it, so the split between the two is the shape of the chart.
  * Only what matters is labelled: the latest week's two values, and the
  * first and last weeks on the time axis. Every value is in the tooltip and
@@ -67,12 +67,12 @@ export function TrendChart({ weeks }: TrendChartProps) {
   const slot = plotWidth / Math.max(weeks.length, 1);
   const barWidth = Math.min(28, slot * 0.56);
 
-  const maxPreventive = Math.max(0, ...weeks.map((w) => w.preventive));
-  const maxCorrective = Math.max(0, ...weeks.map((w) => w.corrective));
-  const isEmpty = maxPreventive + maxCorrective === 0;
+  const maxPeriodic = Math.max(0, ...weeks.map((w) => w.periodic_maintenance));
+  const maxRepair = Math.max(0, ...weeks.map((w) => w.repair));
+  const isEmpty = maxPeriodic + maxRepair === 0;
   // One scale for both directions, so a bar's length is comparable across the line
-  const unit = isEmpty ? 0 : plotHeight / (maxPreventive + maxCorrective);
-  const baseline = isEmpty ? PAD_TOP + plotHeight / 2 : PAD_TOP + maxPreventive * unit;
+  const unit = isEmpty ? 0 : plotHeight / (maxPeriodic + maxRepair);
+  const baseline = isEmpty ? PAD_TOP + plotHeight / 2 : PAD_TOP + maxPeriodic * unit;
   // Time reads in the page direction: oldest week at the inline start
   const centerX = (index: number) =>
     PAD_SIDE + slot * ((rtl ? weeks.length - 1 - index : index) + 0.5);
@@ -83,8 +83,8 @@ export function TrendChart({ weeks }: TrendChartProps) {
     month: 'short',
   });
   const weekLabel = (week: TrendWeek) => weekFormatter.format(parseLocalDateKey(week.week_start));
-  const totalPreventive = weeks.reduce((sum, w) => sum + w.preventive, 0);
-  const totalCorrective = weeks.reduce((sum, w) => sum + w.corrective, 0);
+  const totalPeriodic = weeks.reduce((sum, w) => sum + w.periodic_maintenance, 0);
+  const totalRepair = weeks.reduce((sum, w) => sum + w.repair, 0);
   const otherTotal = weeks.reduce((sum, w) => sum + w.other, 0);
   const lastIndex = weeks.length - 1;
   const active = activeIndex !== null ? weeks[activeIndex] : undefined;
@@ -93,17 +93,17 @@ export function TrendChart({ weeks }: TrendChartProps) {
     <div className="portal-trend">
       <ul className="portal-trend__legend">
         <li>
-          <span className="portal-trend__swatch portal-trend__swatch--preventive" aria-hidden="true" />
-          <span>{tt.preventive}</span>
+          <span className="portal-trend__swatch portal-trend__swatch--periodic" aria-hidden="true" />
+          <span>{tt.periodic_maintenance}</span>
           <span className="portal-trend__legend-total" data-numeric>
-            {n(totalPreventive)}
+            {n(totalPeriodic)}
           </span>
         </li>
         <li>
-          <span className="portal-trend__swatch portal-trend__swatch--corrective" aria-hidden="true" />
-          <span>{tt.corrective}</span>
+          <span className="portal-trend__swatch portal-trend__swatch--repair" aria-hidden="true" />
+          <span>{tt.repair}</span>
           <span className="portal-trend__legend-total" data-numeric>
-            {n(totalCorrective)}
+            {n(totalRepair)}
           </span>
         </li>
       </ul>
@@ -120,8 +120,8 @@ export function TrendChart({ weeks }: TrendChartProps) {
           {weeks.map((week, index) => {
             const cx = centerX(index);
             const x = cx - barWidth / 2;
-            const up = week.preventive * unit;
-            const down = week.corrective * unit;
+            const up = week.periodic_maintenance * unit;
+            const down = week.repair * unit;
             const latest = index === lastIndex;
             const axisLabelled = index === 0 || latest;
 
@@ -133,8 +133,8 @@ export function TrendChart({ weeks }: TrendChartProps) {
                 role="img"
                 aria-label={interpolate(tt.barLabel, {
                   week: weekLabel(week),
-                  preventive: n(week.preventive),
-                  corrective: n(week.corrective),
+                  periodic: n(week.periodic_maintenance),
+                  repair: n(week.repair),
                 })}
                 onMouseEnter={() => setActiveIndex(index)}
                 onMouseLeave={() => setActiveIndex((current) => (current === index ? null : current))}
@@ -154,35 +154,35 @@ export function TrendChart({ weeks }: TrendChartProps) {
                   width={slot}
                   height={plotHeight}
                 />
-                {week.preventive > 0 ? (
+                {week.periodic_maintenance > 0 ? (
                   <path
-                    className="portal-trend__segment portal-trend__segment--preventive"
+                    className="portal-trend__segment portal-trend__segment--periodic"
                     d={barPath(x, baseline - up, barWidth, Math.max(1, up - BASE_GAP), CORNER, true)}
                   />
                 ) : null}
-                {week.corrective > 0 ? (
+                {week.repair > 0 ? (
                   <path
-                    className="portal-trend__segment portal-trend__segment--corrective"
+                    className="portal-trend__segment portal-trend__segment--repair"
                     d={barPath(x, baseline + BASE_GAP, barWidth, Math.max(1, down - BASE_GAP), CORNER, false)}
                   />
                 ) : null}
                 {latest && !isEmpty ? (
                   <g aria-hidden="true">
                     <text
-                      className="portal-trend__value portal-trend__value--preventive"
+                      className="portal-trend__value portal-trend__value--periodic"
                       x={cx}
                       y={baseline - up - 6}
                       textAnchor="middle"
                     >
-                      {n(week.preventive)}
+                      {n(week.periodic_maintenance)}
                     </text>
                     <text
-                      className="portal-trend__value portal-trend__value--corrective"
+                      className="portal-trend__value portal-trend__value--repair"
                       x={cx}
                       y={baseline + down + 14}
                       textAnchor="middle"
                     >
-                      {n(week.corrective)}
+                      {n(week.repair)}
                     </text>
                   </g>
                 ) : null}
@@ -230,14 +230,14 @@ export function TrendChart({ weeks }: TrendChartProps) {
           >
             <strong>{weekLabel(active)}</strong>
             <span>
-              <span className="portal-trend__swatch portal-trend__swatch--preventive" />
-              <span>{tt.preventive}</span>
-              <span data-numeric>{n(active.preventive)}</span>
+              <span className="portal-trend__swatch portal-trend__swatch--periodic" />
+              <span>{tt.periodic_maintenance}</span>
+              <span data-numeric>{n(active.periodic_maintenance)}</span>
             </span>
             <span>
-              <span className="portal-trend__swatch portal-trend__swatch--corrective" />
-              <span>{tt.corrective}</span>
-              <span data-numeric>{n(active.corrective)}</span>
+              <span className="portal-trend__swatch portal-trend__swatch--repair" />
+              <span>{tt.repair}</span>
+              <span data-numeric>{n(active.repair)}</span>
             </span>
           </div>
         ) : null}
@@ -255,8 +255,8 @@ export function TrendChart({ weeks }: TrendChartProps) {
           <thead>
             <tr>
               <th scope="col">{tt.week}</th>
-              <th scope="col" data-numeric>{tt.preventive}</th>
-              <th scope="col" data-numeric>{tt.corrective}</th>
+              <th scope="col" data-numeric>{tt.periodic_maintenance}</th>
+              <th scope="col" data-numeric>{tt.repair}</th>
               <th scope="col" data-numeric>{tt.total}</th>
             </tr>
           </thead>
@@ -264,9 +264,9 @@ export function TrendChart({ weeks }: TrendChartProps) {
             {weeks.map((week) => (
               <tr key={week.week_start}>
                 <th scope="row">{weekLabel(week)}</th>
-                <td data-numeric>{n(week.preventive)}</td>
-                <td data-numeric>{n(week.corrective)}</td>
-                <td data-numeric>{n(week.preventive + week.corrective)}</td>
+                <td data-numeric>{n(week.periodic_maintenance)}</td>
+                <td data-numeric>{n(week.repair)}</td>
+                <td data-numeric>{n(week.periodic_maintenance + week.repair)}</td>
               </tr>
             ))}
           </tbody>

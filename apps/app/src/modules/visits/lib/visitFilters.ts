@@ -1,3 +1,5 @@
+// The narrow entry point: this module is tested under node, without the UI
+import { JOB_TYPES } from '@servexa/shared/service-requests';
 import type { VisitStatus, VisitType } from '../types';
 
 /**
@@ -7,7 +9,7 @@ import type { VisitStatus, VisitType } from '../types';
  */
 
 export const VISIT_STATUSES: readonly VisitStatus[] = ['unscheduled', 'scheduled', 'in_progress', 'completed', 'skipped'];
-export const VISIT_TYPES: readonly VisitType[] = ['preventive', 'corrective', 'installation', 'warranty_followup'];
+export const VISIT_TYPES: readonly VisitType[] = JOB_TYPES;
 
 /**
  * Every orderBy the app sends to GET /visits. action: awaiting a date, then

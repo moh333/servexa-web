@@ -739,7 +739,7 @@
   font-size: calc(var(--type-figure) * 1.5);
   line-height: 1.1;
   font-weight: var(--weight-figure);
-  color: var(--chart-preventive);
+  color: var(--chart-periodic);
   font-variant-numeric: tabular-nums;
 }
 
@@ -865,12 +865,12 @@
   flex-shrink: 0;
 }
 
-.portal-trend__swatch--preventive {
-  background-color: var(--chart-preventive);
+.portal-trend__swatch--periodic {
+  background-color: var(--chart-periodic);
 }
 
-.portal-trend__swatch--corrective {
-  background-color: var(--chart-corrective);
+.portal-trend__swatch--repair {
+  background-color: var(--chart-repair);
 }
 
 .portal-trend__plot {
@@ -902,11 +902,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.portal-trend__value--preventive {
-  fill: var(--chart-preventive);
+.portal-trend__value--periodic {
+  fill: var(--chart-periodic);
 }
 
-.portal-trend__value--corrective {
+.portal-trend__value--repair {
   fill: var(--text-default);
 }
 
@@ -924,12 +924,12 @@
   fill: var(--surface-row-hover);
 }
 
-.portal-trend__segment--preventive {
-  fill: var(--chart-preventive);
+.portal-trend__segment--periodic {
+  fill: var(--chart-periodic);
 }
 
-.portal-trend__segment--corrective {
-  fill: var(--chart-corrective);
+.portal-trend__segment--repair {
+  fill: var(--chart-repair);
 }
 
 .portal-trend__focus {

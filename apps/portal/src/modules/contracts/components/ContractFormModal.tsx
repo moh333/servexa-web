@@ -30,6 +30,7 @@ import {
   type CoverageType,
   type EntityPickerItem,
   serialText,
+  contractLabel,
 } from '@servexa/shared';
 import type { Customer } from '../../customers/types';
 import {
@@ -405,7 +406,7 @@ export function ContractFormModal({
 
     const payload: ContractPayload = {
       customer_id: Number(customerId),
-      reference: reference.trim(),
+      reference: reference.trim() === '' ? null : reference.trim(),
       coverage_type: coverageType as CoverageType,
       certificate_number:
         coverageType === 'certificate' ? certificateNumber.trim() : null,
@@ -466,7 +467,7 @@ export function ContractFormModal({
                 <RefreshCw size={18} strokeWidth={1.75} />
                 <span>
                   {interpolate(t.portal.contracts.renewContractBanner, {
-                    reference: initialContract.reference,
+                    reference: contractLabel(initialContract),
                   })}
                 </span>
               </div>
@@ -525,7 +526,6 @@ export function ContractFormModal({
                 error={fieldError('reference')}
                 dir="ltr"
                 disabled={saving}
-                required
               />
 
               <Select

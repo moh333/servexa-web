@@ -4,7 +4,7 @@ import { listCustomers } from '../api/customers.api';
 import type { Customer } from '../types';
 
 export interface UseCustomersParams {
-  governorate: string;
+  area_code: string;
   search: string;
   page: number;
   importId?: number | null;
@@ -21,7 +21,7 @@ export interface UseCustomersResult {
 }
 
 export function useCustomers({
-  governorate,
+  area_code,
   search,
   page,
   importId = null,
@@ -39,7 +39,7 @@ export function useCustomers({
     let active = true;
 
     listCustomers({
-      governorate,
+      area_code,
       search,
       page,
       import_id: importId,
@@ -68,7 +68,7 @@ export function useCustomers({
       active = false;
     };
   }, [
-    governorate,
+    area_code,
     search,
     page,
     importId,

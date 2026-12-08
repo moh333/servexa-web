@@ -33,7 +33,7 @@ export interface DeviceCustomerSummary {
 
 export interface DeviceActiveContract {
   id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;
@@ -50,7 +50,7 @@ export interface Device {
   customer: DeviceCustomerSummary | null;
   active_contract: DeviceActiveContract | null;
   /** List only: the latest non-cancelled contract, current or expired. */
-  latest_contract?: { id: number; reference: string } | null;
+  latest_contract?: { id: number; reference: string | null } | null;
   serial_number: string | null;
   name: string;
   model: string | null;
@@ -79,7 +79,7 @@ export interface DevicePayload {
 
 export interface DeviceContractHistoryItem {
   id: number;
-  reference: string;
+  reference: string | null;
   coverage_type: CoverageType;
   coverage_type_label: string;
   certificate_number: string | null;
