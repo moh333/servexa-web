@@ -31,9 +31,10 @@ test('a decoded reference reads as one line', () => {
   );
 });
 
-test('references normalise as the API does, and a visit appends its number', () => {
+test('references normalise as the API does, and a visit takes its own number except in periodic maintenance', () => {
   assert.equal(normaliseReference(' p40626-dk/08 2'), 'P40626DK082');
-  assert.equal(visitReference('P40626DK08', 3), 'P40626DK083');
+  assert.equal(visitReference('R40626DK081', 3), 'R40626DK083');
+  assert.equal(visitReference('P40626DK100', 1), 'P40626DK100');
   assert.equal(visitReference(null, 3), null);
 });
 

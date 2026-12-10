@@ -52,7 +52,7 @@ export const en: Dictionary = {
     tab: 'Requests',
     reference: 'Request No.',
     referencePlaceholder: 'e.g. P40626DK082',
-    referenceHelper: 'Type the full request number as recorded; the visit number at the end is optional.',
+    referenceHelper: 'Type the full request number as recorded: 11 characters, the last one included.',
     decoded: '{type}, week {week}, day {day} of {year}, {area}, sequence {sequence}, visit {visit}',
     decodedLabel: 'Request No. decoded',
     checking: 'Checking the number…',
@@ -67,7 +67,7 @@ export const en: Dictionary = {
       week: 'The week number is not valid for that year.',
       day: 'The day must be 1 to 7.',
       sequence: 'The sequence must be 01 to 99.',
-      visit_number: 'Visit numbers start at 1.',
+      visit_number: 'A periodic maintenance number must be typed in full, with its last digit.',
       in_use: 'This request number is already in use.',
     },
     statuses: {

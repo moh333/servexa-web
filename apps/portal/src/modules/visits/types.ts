@@ -66,7 +66,7 @@ export interface Visit {
   engineer_name: string | null;
   request_id: number;
   visit_number: number;
-  /** The request's reference plus the visit number; null for a request without one. */
+  /** The visit's full 11-character number; null for a request without one. */
   reference: string | null;
   request: VisitRequestSummary | null;
   /** On GET /visits/{id}: the request's earlier visits, in order. */

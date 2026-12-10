@@ -54,7 +54,7 @@ export interface ReferenceParts {
   area: AreaCode;
   area_label: string;
   sequence: number;
-  /** The request's own reference, without a visit number: P40626DK08. */
+  /** The first ten characters, without the last digit: P40626DK08. */
   request_reference: string;
   visit_number: number | null;
 }
@@ -113,9 +113,16 @@ export function describeReference(
   return used.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
-/** A request's reference plus a visit number: P40626DK08 + 2 = P40626DK082. */
+/**
+ * A visit's full number from its request's. Periodic maintenance has one
+ * visit, so the same number; otherwise the last digit is the visit's:
+ * R40626DK081, visit 2 = R40626DK082.
+ */
 export function visitReference(requestReference: string | null, visitNumber: number): string | null {
-  return requestReference === null ? null : `${requestReference}${visitNumber}`;
+  if (requestReference === null || requestReference.startsWith(JOB_TYPE_LETTERS.periodic_maintenance)) {
+    return requestReference;
+  }
+  return `${requestReference.slice(0, 10)}${visitNumber}`;
 }
 
 /**

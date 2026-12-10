@@ -31,7 +31,7 @@ export function RequestCard({ visit }: { visit: Visit }) {
           </span>
           <span className="field-fact__value">
             {visit.request.type_label}
-            {visit.visit_number
+            {visit.visit_number != null
               ? ` · ${interpolate(ts.detail.visitNumber, { n: formatNumber(visit.visit_number, locale) })}`
               : ''}
           </span>
